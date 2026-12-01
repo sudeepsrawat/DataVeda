@@ -32,3 +32,13 @@ Requirement / assumption changes during the round: what changed, what I did, wha
 - **Chose not to:** auto-fill CTR-13 from code's own keyword read. Code can *veto* a model claim, but substituting
   its own value would make a keyword heuristic the source of truth. It stays *please check*.
 - **Also:** moved everything into a project `.venv` (`run.sh` creates it on first run).
+
+## 13:18 — Committed run 3; three contracts deliberately left as *please check*
+- **Decision:** CTR-01, CTR-04 and CTR-14 stay *needs review* in `outputs/predictions.jsonl`. No human corrections
+  were applied to the committed predictions, and no code was tuned to force these three through.
+- **Why:** CTR-14 is genuinely contradictory ("sixty (90) days"), so it is a person's decision by finance's own rule.
+  For CTR-01 and CTR-04 the model's read failed verification (blank start date / "terminating" for a month-to-month
+  contract). Patching code around one run's quirks would be overfitting to 20 files; Rhea asked for "please check"
+  over a guess, and each is a one-click correction on the page.
+- **Not done:** picking the best of the three runs. The committed predictions come from the latest run with the
+  committed prompt and code, so they are reproducible.
