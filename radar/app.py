@@ -287,7 +287,7 @@ async def correct(cid: str, request: Request):
     corr.setdefault(cid, {})[field] = {"value": value, "by": f.get("by", "").strip() or None,
                                        "note": f.get("note", "").strip() or None,
                                        "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-    pipeline.CORRECTIONS.write_text(json.dumps(corr, indent=2), encoding="utf-8")
+    pipeline.CORRECTIONS.write_text(json.dumps(corr, indent=2), encoding="utf-8", newline="\n")
     return RedirectResponse("/", status_code=303)
 
 
@@ -298,5 +298,5 @@ async def clear(cid: str, request: Request):
     if corr.get(cid, {}).pop(field, None) is not None:
         if not corr[cid]:
             del corr[cid]
-        pipeline.CORRECTIONS.write_text(json.dumps(corr, indent=2), encoding="utf-8")
+        pipeline.CORRECTIONS.write_text(json.dumps(corr, indent=2), encoding="utf-8", newline="\n")
     return RedirectResponse("/", status_code=303)

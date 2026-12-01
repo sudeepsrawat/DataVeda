@@ -56,12 +56,12 @@ def main():
         pipeline.CHANGES_FILE.write_text(json.dumps({
             "compared_to_run_at": prev_meta.get("predictions_written_at") or prev_meta.get("run_at"),
             "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "changes": changes}, indent=2), encoding="utf-8")
+            "changes": changes}, indent=2), encoding="utf-8", newline="\n")
     for cid, c in changes.items():
         print(f"CHANGED {cid}: " + ", ".join(f"{x['field']} {x['old']} -> {x['new']}" for x in c["fields"]))
         for b in c["because"]:
             print(f"         because {b.get('file')}: {b.get('field', '')} {b.get('quote') or b.get('note') or ''}")
-    with open(out / "predictions.jsonl", "w", encoding="utf-8") as f:
+    with open(out / "predictions.jsonl", "w", encoding="utf-8", newline="\n") as f:
         for r in sorted(rows, key=lambda r: r["prediction"]["contract_id"]):
             f.write(json.dumps(r["prediction"]) + "\n")
     # describe the model run that actually produced the extractions (a replay doesn't re-run the model)
@@ -75,7 +75,7 @@ def main():
             "human_corrections_applied": a.with_corrections,
             "contracts": len(rows), "needs_review": sum(r["prediction"]["needs_review"] for r in rows),
             "files": sorted(f for r in rows for f in r.get("files", []))}
-    (out / "predictions.meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    (out / "predictions.meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8", newline="\n")
     for r in sorted(rows, key=pipeline.sort_key):
         p = r["prediction"]
         flag = "REVIEW" if p["needs_review"] else "ok    "

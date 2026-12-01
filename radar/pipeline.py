@@ -55,7 +55,7 @@ def extract_file(extractor: Extractor, path: Path, save: bool, reuse: bool = Fal
         EXTRACTIONS.mkdir(parents=True, exist_ok=True)
         rec = {"file": path.name, "model": extractor.name,
                "extracted_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **out}
-        (EXTRACTIONS / f"{path.stem}.json").write_text(json.dumps(rec, indent=2), encoding="utf-8")
+        (EXTRACTIONS / f"{path.stem}.json").write_text(json.dumps(rec, indent=2), encoding="utf-8", newline="\n")
     return out
 
 

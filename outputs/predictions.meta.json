@@ -2,7 +2,7 @@
   "model": "ollama/qwen2.5:7b",
   "model_run_at": "2026-12-01T08:01:08+00:00",
   "first_extraction_at": "2026-12-01T07:43:02+00:00",
-  "predictions_written_at": "2026-12-01T08:35:11+00:00",
+  "predictions_written_at": "2026-12-01T08:40:18+00:00",
   "provider": "replay",
   "today_rule": "2026-12-01",
   "human_corrections_applied": false,
