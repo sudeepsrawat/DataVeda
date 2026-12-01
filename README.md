@@ -51,6 +51,10 @@ contracts/*.txt ──► LLM extract ──► code verify ──► merge amen
   to today = 2026-12-01, calendar vs business-day notice).
 - **A person decides the rest.** The page's form writes `data/corrections.json`; the radar recomputes immediately.
   The model's original value stays visible next to the correction, with who and why; corrections can be undone.
+- **What changed and why:** each run diffs against the previous predictions → `outputs/changes.json`; the page marks
+  changed rows with old → new and the new document's exact quote.
+- **Reminders:** `/calendar.ics` — subscribe in Outlook/Google; each *confirmed* deadline with a 30-day alert.
+  New documents: drop into `data/contracts/`, run `python run_pipeline.py --provider ollama --new-only`.
 - Storage is one JSON per extracted file plus one corrections file — enough for 20 contracts.
 
 ## Honest status
