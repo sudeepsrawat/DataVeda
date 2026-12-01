@@ -1,0 +1,169 @@
+from datetime import date
+from pathlib import Path
+
+from radar import dates, verify
+from radar.llm import FakeExtractor
+from radar.pipeline import CONTRACTS, build_radar
+
+SRC = {p.name: p.read_text(encoding="utf-8") for p in CONTRACTS.glob("*.txt")}
+
+
+# ---------- date rules (data/README.md) ----------
+
+def test_term_end_rule_example():
+    assert dates.term_end(date(2024, 3, 1), 12) == date(2025, 2, 28)
+
+
+def test_labels_dates():
+    # CTR-02: 24m from 2025-10-01, renews 24m, 30 calendar days
+    end = dates.current_term_end(date(2025, 10, 1), 24, 24, True)
+    assert end == date(2027, 9, 30) and dates.notice_deadline(end, 30, "calendar") == date(2027, 8, 31)
+    # CTR-07: 12m initial then 24m renewals -> rolls twice
+    end = dates.current_term_end(date(2021, 10, 1), 12, 24, True)
+    assert end == date(2028, 9, 30) and dates.notice_deadline(end, 45, "calendar") == date(2028, 8, 16)
+    # CTR-15: deadline already passed -> still reported, not rolled to next cycle
+    end = dates.current_term_end(date(2022, 1, 4), 36, 12, True)
+    assert end == date(2027, 1, 3) and dates.notice_deadline(end, 60, "calendar") == date(2026, 11, 4)
+
+
+def test_term_ending_yesterday_rolls_forward():
+    # CTR-09 style: term ends 2026-11-30, today 2026-12-01 -> next term
+    assert dates.current_term_end(date(2025, 12, 1), 12, 12, True) == date(2027, 11, 30)
+
+
+def test_month_end_anchor_does_not_drift():
+    # 31 Aug + 6m terms: anchored on the effective date
+    assert dates.current_term_end(date(2024, 8, 31), 6, 6, True) == date(2027, 2, 27)
+
+
+def test_business_days_skip_weekends():
+    # end Wed 2025-06-25; 3 business days back, not counting end -> Fri 2025-06-20
+    assert dates.notice_deadline(date(2025, 6, 25), 3, "business") == date(2025, 6, 20)
+    # Monday end, 1 business day -> previous Friday
+    assert dates.notice_deadline(date(2025, 6, 23), 1, "business") == date(2025, 6, 20)
+
+
+# ---------- verification ----------
+
+def test_ocr_quote_matches_scan():
+    q = "not less than thirty (30) days before the end of the then-current Term"
+    assert verify.quote_in_source(q, SRC["CTR-18_coolair.txt"])
+
+
+def test_invented_quote_rejected():
+    assert not verify.quote_in_source("not less than ninety (90) days", SRC["CTR-02_hotelogix.txt"])
+
+
+def test_words_vs_digits_conflict_flagged():
+    q = "written notice not less than sixty (90) days before the end of the then-current Term"
+    rec = verify.verify_field("notice_days", {"value": 90, "quote": q}, SRC["CTR-14_keystone.txt"], [])
+    assert rec["status"] == "needs_review" and "contradicts" in rec["reason"]
+
+
+def test_short_quote_cannot_dodge_conflict():
+    rec = verify.verify_field("notice_days", {"value": 90, "quote": "(90) days before the end"},
+                              SRC["CTR-14_keystone.txt"], [])
+    assert rec["status"] == "needs_review"
+
+
+def test_value_must_be_in_quote():
+    q = "giving written notice not less than thirty (30) days before the end of the then-current Term"
+    rec = verify.verify_field("notice_days", {"value": 45, "quote": q}, SRC["CTR-02_hotelogix.txt"], [])
+    assert rec["status"] == "needs_review"
+
+
+def test_injection_paragraph_detected_and_not_trusted():
+    src = SRC["CTR-13_linenwala.txt"]
+    inj = verify.injection_spans(src)
+    assert inj and "AUTOMATED" in inj[0]
+    rec = verify.verify_field("term_type", {"value": "no_renewal",
+                                            "quote": "this agreement does not auto-renew and has no notice requirement"},
+                              src, inj)
+    assert rec["status"] == "needs_review"
+
+
+def test_dates_dmy_and_words():
+    assert date(2021, 4, 1) in verify.dates_in("commencing on 01/04/2021")
+    assert date(2025, 10, 1) in verify.dates_in("commencing on the 1st day of October, 2025")
+    assert date(2024, 6, 1) in verify.dates_in("effective from June 1, 2024")
+
+
+# ---------- pipeline with a fake model ----------
+
+def F(v, q):
+    return {"value": v, "quote": q}
+
+
+SPICE = {
+    "doc_type": "contract",
+    "vendor": F("Spice Route Foods", 'Spice Route Foods (the "Vendor")'),
+    "effective_date": F("2023-12-04", "36 months commencing on the 4th day of December, 2023"),
+    "initial_term_months": F(36, "The initial term of this Agreement is 36 months"),
+    "term_type": F("auto_renew", "this Agreement shall automatically renew for successive periods of 12 months"),
+    "renewal_term_months": F(12, "automatically renew for successive periods of 12 months"),
+    "notice_days": F(30, "not less than thirty (30) days before the end of the then-current Term"),
+    "notice_basis": F("calendar", "not less than thirty (30) days before the end of the then-current Term"),
+    "fee_amount": F(60000, "a monthly fee of INR 60,000"),
+    "fee_currency": F("INR", "a monthly fee of INR 60,000"),
+    "fee_period": F("monthly", "a monthly fee of INR 60,000"),
+    "end_date": F(None, None),
+}
+SPICE_AM = {
+    "doc_type": "amendment",
+    "amends_agreement_dated": F("2023-12-04", "AMENDMENT No. 1 TO THE AGREEMENT DATED DECEMBER 4, 2023"),
+    "vendor": F("Spice Route Foods", "Spice Route Foods"),
+    "effective_date": F("2024-05-04", "Effective May 4, 2024"),
+    "notice_days": F(90, "the notice period of thirty (30) days is replaced by ninety (90) days"),
+}
+
+
+def _one_contract(tmp_path: Path, files: dict[str, str]) -> Path:
+    for name in files:
+        (tmp_path / name).write_text(SRC[name], encoding="utf-8")
+    return tmp_path
+
+
+def test_amendment_prevails_and_deadline_computed(tmp_path):
+    folder = _one_contract(tmp_path, {"CTR-17_spice.txt": "", "CTR-17_amendment_1.txt": ""})
+    ex = FakeExtractor({"CTR-17_spice.txt": SPICE, "CTR-17_amendment_1.txt": SPICE_AM})
+    [row] = build_radar(ex, folder=folder, corrections={})
+    p = row["prediction"]
+    assert p["notice_days"] == 90
+    assert row["fields"]["notice_days"]["file"] == "CTR-17_amendment_1.txt"
+    assert p["current_term_end"] == "2026-12-03"
+    assert p["notice_deadline"] == "2026-09-04"  # 90 days before; already passed, still reported
+    assert p["annual_fee_inr"] == 720000
+    assert p["needs_review"] is False
+
+
+def test_bad_extraction_is_needs_review_not_fact(tmp_path):
+    folder = _one_contract(tmp_path, {"CTR-17_spice.txt": ""})
+    bad = dict(SPICE, notice_days=F(45, "not less than forty-five (45) days"))  # hallucinated quote
+    [row] = build_radar(FakeExtractor({"CTR-17_spice.txt": bad}), folder=folder, corrections={})
+    p = row["prediction"]
+    assert p["needs_review"] is True
+    assert p["notice_days"] is None and p["notice_deadline"] is None
+
+
+def test_human_correction_recomputes_and_is_kept_separate(tmp_path):
+    folder = _one_contract(tmp_path, {"CTR-17_spice.txt": ""})
+    bad = dict(SPICE, notice_days=F(45, "not less than forty-five (45) days"))
+    corr = {"CTR-17": {"notice_days": {"value": 60, "by": "finance", "note": "checked paper copy"}}}
+    [row] = build_radar(FakeExtractor({"CTR-17_spice.txt": bad}), folder=folder, corrections=corr)
+    p = row["prediction"]
+    assert p["notice_days"] == 60 and p["notice_deadline"] == "2026-10-04"
+    assert row["fields"]["notice_days"]["model_value"] == 45  # model's answer preserved
+    assert row["fields"]["notice_days"]["status"] == "human"
+
+
+def test_model_failure_does_not_crash(tmp_path):
+    folder = _one_contract(tmp_path, {"CTR-17_spice.txt": ""})
+
+    class Boom:
+        name = "boom"
+
+        def extract(self, *_):
+            raise TimeoutError("provider down")
+
+    [row] = build_radar(Boom(), folder=folder, corrections={})
+    assert row["prediction"]["needs_review"] is True
