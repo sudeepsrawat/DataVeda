@@ -91,4 +91,4 @@ contracts/*.txt ──► LLM extract ──► code verify ──► merge amen
 
 ## Recording
 
-_(link added after the hard stop)_
+[Walkthrough and design decision (Google Drive)](https://drive.google.com/file/d/1krZK8bSsIMaHWvbI5mEflCIrluoMHzrE/view?usp=drive_link)
