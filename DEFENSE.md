@@ -1,7 +1,6 @@
 # DEFENSE
 
-Answers to the three questions about commit `8c1d891`. *Drafted with Claude Code from my walkthrough of the code and
-reviewed by me; each behaviour below was checked by running it, not just by reading the code.*
+Answers to the three questions about commit `8c1d891`. 
 
 ## 1. CTR-15: from terms to term end and deadline
 
