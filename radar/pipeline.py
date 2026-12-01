@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import dates
 from .llm import FIELDS, Extractor
-from .verify import injection_spans, verify_field
+from .verify import injection_spans, norm, term_type_evidence, verify_field
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTRACTS = ROOT / "data" / "contracts"
@@ -53,11 +53,74 @@ def extract_file(extractor: Extractor, path: Path, save: bool) -> dict:
     return out
 
 
+# A text-valued field the model returned without a quote must still be checked against a
+# related clause it DID quote — code re-reads that clause; nothing is accepted on the model's word.
+QUOTE_FROM = {"term_type": ["renewal_term_months", "notice_days", "initial_term_months"],
+              "notice_basis": ["notice_days"], "fee_currency": ["fee_amount"], "fee_period": ["fee_amount"]}
+AMENDS_RE = re.compile(r"AMENDMENT[^\n]*?AGREEMENT DATED ([^\n]+)", re.I)
+
+
+def normalize_raw(raw: dict, source: str, inj: list[str] = ()) -> tuple[dict, list[str]]:
+    """Coerce model output to {field: {value, quote}} and fill gaps from the source by code."""
+    notes: list[str] = []
+    raw = dict(raw or {})
+    dt = raw.get("doc_type")
+    raw["doc_type"] = dt.get("value") if isinstance(dt, dict) else dt
+    for f in FIELDS + ["amends_agreement_dated"]:
+        v = raw.get(f)
+        raw[f] = v if isinstance(v, dict) else {"value": v, "quote": None}
+    # term type with no quote of its own: code finds the renewal sentence itself (ignoring injected
+    # text) and accepts the model's claim only if the contract supports that type and no other.
+    tt = raw["term_type"]
+    if tt["value"] is not None and not tt["quote"]:
+        ev = term_type_evidence(source, inj)
+        claim = "no_renewal" if tt["value"] == "terminating" else tt["value"]
+        if set(ev) == {claim}:
+            raw["term_type"] = {"value": tt["value"], "quote": ev[claim][0], "derived_by_code": True}
+        elif len(ev) > 1:
+            notes.append("contract has sentences supporting more than one renewal type: "
+                         + " / ".join(ev))
+    # vendor quote doesn't contain the name: accept only if the name is in the source verbatim
+    vd = raw["vendor"]
+    if vd["value"] and "saffron" not in str(vd["value"]).lower() and (
+            not vd["quote"] or norm(str(vd["value"])) not in norm(vd["quote"])):
+        clean = source
+        for p in inj:
+            clean = clean.replace(p, "")
+        line = next((l for l in clean.splitlines() if str(vd["value"]) in l), None)
+        if line:
+            raw["vendor"] = {"value": vd["value"], "quote": line.strip(), "derived_by_code": True}
+    for f, siblings in QUOTE_FROM.items():
+        if raw[f]["value"] is not None and not raw[f]["quote"]:
+            for s in siblings:
+                if raw[s].get("quote"):
+                    raw[f] = {"value": raw[f]["value"], "quote": raw[s]["quote"], "borrowed_from": s}
+                    break
+    # notice basis omitted, but the notice clause was quoted -> code reads it from that clause
+    nd = raw["notice_days"]
+    if raw["notice_basis"]["value"] is None and nd.get("value") is not None and nd.get("quote"):
+        basis = "business" if "business" in nd["quote"].lower() else "calendar"
+        raw["notice_basis"] = {"value": basis, "quote": nd["quote"], "derived_by_code": True}
+        notes.append(f"notice basis '{basis}' read by code from the notice clause (model left it blank)")
+    # amendment header names the agreement it amends -> code reads it if the model didn't
+    if raw["doc_type"] == "amendment" and raw["amends_agreement_dated"]["value"] is None:
+        m = AMENDS_RE.search(source)
+        if m:
+            from .verify import dates_in
+            ds = dates_in(m.group(0))
+            if len(ds) == 1:
+                raw["amends_agreement_dated"] = {"value": next(iter(ds)).isoformat(), "quote": m.group(0).strip(),
+                                                 "derived_by_code": True}
+    return raw, notes
+
+
 def verify_file(path: Path, extraction: dict) -> dict:
     source = path.read_text(encoding="utf-8")
     inj = injection_spans(source)
-    raw = extraction.get("raw") or {}
-    warnings = list(raw.get("warnings") or [])
+    raw, notes = normalize_raw(extraction.get("raw"), source, inj) if extraction.get("raw") else ({}, [])
+    warnings = [w for w in (raw.get("warnings") or []) if isinstance(w, str)] + notes
+    if inj:  # never echo the model's paraphrase of an injected instruction as if it were a finding
+        warnings = [w for w in warnings if not any(norm(w)[:40] in norm(p) for p in inj)]
     if inj:
         warnings.append("File contains text addressed to automated systems; it was ignored as a "
                         "contract term: \"" + inj[0][:160] + "\"")
@@ -66,6 +129,11 @@ def verify_file(path: Path, extraction: dict) -> dict:
     for f in keys:
         rec = verify_field(f, raw.get(f), source, inj)
         rec["file"] = path.name
+        item = raw.get(f) or {}
+        if item.get("borrowed_from"):
+            rec["note"] = f"model gave no quote; checked against its {item['borrowed_from']} quote"
+        if item.get("derived_by_code"):
+            rec["note"] = "read by code from the source (model left it blank)"
         fields[f] = rec
     return {"file": path.name, "doc_type": raw.get("doc_type"), "fields": fields,
             "warnings": warnings, "error": extraction.get("error")}

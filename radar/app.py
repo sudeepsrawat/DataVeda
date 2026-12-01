@@ -105,6 +105,8 @@ def _evidence(cid: str, row: dict) -> str:
                      f'<form method="post" action="/correct/{e(cid)}/clear" style="display:inline">'
                      f'<input type="hidden" name="field" value="{e(f)}"><button>undo</button></form></small>')
         why = f'<div class="why">{e(r["reason"])}</div>' if r["status"] == "needs_review" else ""
+        if r.get("note"):
+            why += f'<div><small>{e(r["note"])}</small></div>'
         shown = r["value"] if r["status"] in ("verified", "human") else "please check"
         out.append(f'<div class="ev"><b>{label}:</b> {e(str(shown))} '
                    f'<span class="st-{r["status"]}">{st}</span>{why}{q}{over}{human}</div>')

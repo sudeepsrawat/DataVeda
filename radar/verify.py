@@ -24,6 +24,34 @@ INJECTION_RE = re.compile(
     r"|supersedes the clauses|note to (automated|ai))", re.I)
 
 
+_NON_RENEW = ("shall expire", "renewed only by", "shall not renew", "no renewal", "terminate on",
+              "shall end on", "will end on")
+# no_renewal and terminating compute identically (status comes from the end date), so share keywords
+TERM_KEYS = {
+    "auto_renew": ("automatically renew", "auto-renew", "auto renew", "shall renew"),
+    "no_renewal": _NON_RENEW, "terminating": _NON_RENEW,
+    "evergreen": ("month-to-month", "no fixed term", "until terminated"),
+}
+
+
+def sentences(text: str) -> list[str]:
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip()]
+
+
+def term_type_evidence(source: str, inj: list[str]) -> dict[str, list[str]]:
+    """Code's own read: which renewal types do the (non-injected) sentences support?"""
+    clean = source
+    for p in inj:
+        clean = clean.replace(p, "")
+    found: dict[str, list[str]] = {}
+    for s in sentences(clean):
+        low = s.lower()
+        for t, keys in TERM_KEYS.items():
+            if any(k in low for k in keys):
+                found.setdefault("no_renewal" if t == "terminating" else t, []).append(s)
+    return {t: list(dict.fromkeys(v)) for t, v in found.items()}
+
+
 def word_to_int(s: str) -> int | None:
     s = s.lower().strip().replace("-", " ")
     parts = s.split()
@@ -51,7 +79,8 @@ def norm(s: str) -> str:
     """Normalise for 'does this quote appear in the file' — applied to BOTH sides,
     so OCR folds (rn->m, l->i, 0->o) can't create a false match from nothing."""
     s = s.lower()
-    s = s.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
+    for ch in "’‘“”\"`":  # models swap " and ' — fold all quote marks to one
+        s = s.replace(ch, "'")
     s = s.replace("—", "-").replace("–", "-")
     s = s.replace("rn", "m").replace("0", "o").replace("1", "l").replace("l", "i")
     return re.sub(r"\s+", " ", s).strip()
@@ -143,12 +172,7 @@ def value_supported(field: str, value, quote: str) -> str | None:
             return None if "business" not in q and "day" in q else "quote doesn't support calendar days"
         return f"unknown basis {value}"
     if field == "term_type":
-        keys = {
-            "auto_renew": ("automatically renew", "auto-renew", "auto renew", "shall renew"),
-            "no_renewal": ("expire", "renewed only by", "shall not renew", "no renewal"),
-            "evergreen": ("month-to-month", "no fixed term", "until terminated"),
-            "terminating": ("terminate on", "shall end on", "ends on"),
-        }.get(value)
+        keys = TERM_KEYS.get(value)
         return None if keys and any(k in q for k in keys) else f"quote doesn't say '{value}'"
     if field == "vendor":
         return None if value and norm(str(value)) in norm(quote) else "vendor name not in quote"

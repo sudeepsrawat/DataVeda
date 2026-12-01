@@ -1,0 +1,39 @@
+{
+  "file": "CTR-10_amendment_1.txt",
+  "model": "ollama/qwen2.5:7b",
+  "extracted_at": "2026-12-01T07:34:56+00:00",
+  "raw": {
+    "doc_type": {
+      "value": "amendment",
+      "quote": "AMENDMENT No. 1 TO THE AGREEMENT DATED MARCH 1, 2024"
+    },
+    "amends_agreement_dated": {
+      "value": null,
+      "quote": null
+    },
+    "vendor": {
+      "value": "Saffron Stays Hospitality Pvt. Ltd.",
+      "quote": "Saffron Stays Hospitality Pvt. Ltd."
+    },
+    "effective_date": {
+      "value": "2025-01-10",
+      "quote": "Effective January 10, 2025"
+    },
+    "initial_term_months": null,
+    "term_type": null,
+    "renewal_term_months": {
+      "value": 36,
+      "quote": "each Renewal Term is thirty-six (36) months instead of twelve (12) months"
+    },
+    "notice_days": null,
+    "notice_basis": null,
+    "fee_amount": null,
+    "fee_currency": null,
+    "fee_period": null,
+    "end_date": null,
+    "warnings": [
+      "Amendment does not specify initial term or term type, and other fields are not applicable for an amendment."
+    ]
+  },
+  "error": null
+}

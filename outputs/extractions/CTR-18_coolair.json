@@ -1,0 +1,42 @@
+{
+  "file": "CTR-18_coolair.txt",
+  "model": "ollama/qwen2.5:7b",
+  "extracted_at": "2026-12-01T07:36:12+00:00",
+  "raw": {
+    "doc_type": "contract",
+    "amends_agreement_dated": null,
+    "vendor": {
+      "value": "Coolair HVAC Services",
+      "quote": "Coolair HVAC Services (the \"Vendor\")"
+    },
+    "effective_date": {
+      "value": "2022-04-15",
+      "quote": "The initial term of this Agreernent is 24 rnonths commencing on the 15th day of April, 2022 (the \"Effectlve Date\")."
+    },
+    "initial_term_months": {
+      "value": 24,
+      "quote": "The initial term of this Agreernent is 24 rnonths commencing on the 15th day of April, 2022 (the \"Effectlve Date\")."
+    },
+    "term_type": "auto_renew",
+    "renewal_term_months": {
+      "value": 12,
+      "quote": "Upon expiry of the initial term, this Agreernent shall automatically renew for successive periods of 12 rnonths (each a \"Renewal Term\") unless terminated in accordance with this Clause."
+    },
+    "notice_days": {
+      "value": 30,
+      "quote": "Either Party may prevent renewal by giving written notlce not less than thirty (3O) days before the end of the then-current Term."
+    },
+    "notice_basis": "calendar",
+    "fee_amount": {
+      "value": 18000,
+      "quote": "The Client shall pay a monthly fee of INR 18,000 (Rupees 18,000 only) plus applicable GST, payable in advance."
+    },
+    "fee_currency": "INR",
+    "fee_period": "monthly",
+    "end_date": null,
+    "warnings": [
+      "The file contains OCR typos and inconsistent spacing, but the values are extracted as per the rules."
+    ]
+  },
+  "error": null
+}

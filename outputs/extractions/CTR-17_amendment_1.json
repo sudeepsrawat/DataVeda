@@ -1,0 +1,63 @@
+{
+  "file": "CTR-17_amendment_1.txt",
+  "model": "ollama/qwen2.5:7b",
+  "extracted_at": "2026-12-01T07:36:03+00:00",
+  "raw": {
+    "doc_type": {
+      "value": "amendment",
+      "quote": "AMENDMENT No. 1 TO THE AGREEMENT DATED DECEMBER 4, 2023"
+    },
+    "amends_agreement_dated": {
+      "value": null,
+      "quote": null
+    },
+    "vendor": {
+      "value": "Saffron Stays Hospitality Pvt. Ltd.",
+      "quote": "Saffron Stays Hospitality Pvt. Ltd."
+    },
+    "effective_date": {
+      "value": "2024-05-04",
+      "quote": "Effective May 4, 2024"
+    },
+    "initial_term_months": {
+      "value": null,
+      "quote": null
+    },
+    "term_type": {
+      "value": null,
+      "quote": null
+    },
+    "renewal_term_months": {
+      "value": null,
+      "quote": null
+    },
+    "notice_days": {
+      "value": 90,
+      "quote": "the notice period of thirty (30) days is replaced by ninety (90) days"
+    },
+    "notice_basis": {
+      "value": null,
+      "quote": null
+    },
+    "fee_amount": {
+      "value": null,
+      "quote": null
+    },
+    "fee_currency": {
+      "value": null,
+      "quote": null
+    },
+    "fee_period": {
+      "value": null,
+      "quote": null
+    },
+    "end_date": {
+      "value": null,
+      "quote": null
+    },
+    "warnings": [
+      "Amends an unspecified original agreement date, which is null."
+    ]
+  },
+  "error": null
+}

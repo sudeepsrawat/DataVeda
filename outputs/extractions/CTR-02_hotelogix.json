@@ -1,0 +1,57 @@
+{
+  "file": "CTR-02_hotelogix.txt",
+  "model": "ollama/qwen2.5:7b",
+  "extracted_at": "2026-12-01T07:33:44+00:00",
+  "raw": {
+    "doc_type": {
+      "value": "contract",
+      "quote": "PROPERTY MANAGEMENT SYSTEM AGREEMENT"
+    },
+    "amends_agreement_dated": null,
+    "vendor": {
+      "value": "Hotelogix Cloud PMS",
+      "quote": "Hotelogix Cloud PMS (the \"Vendor\")"
+    },
+    "effective_date": {
+      "value": "2025-10-01",
+      "quote": "The initial term of this Agreement is 24 months commencing on the 1st day of October, 2025 (the \"Effective Date\")."
+    },
+    "initial_term_months": {
+      "value": 24,
+      "quote": "The initial term of this Agreement is 24 months commencing on the 1st day of October, 2025 (the \"Effective Date\")."
+    },
+    "term_type": {
+      "value": "auto_renew",
+      "quote": "Upon expiry of the initial term, this Agreement shall automatically renew for successive periods of 24 months (each a \"Renewal Term\") unless terminated in accordance with this Clause."
+    },
+    "renewal_term_months": {
+      "value": 24,
+      "quote": "Upon expiry of the initial term, this Agreement shall automatically renew for successive periods of 24 months (each a \"Renewal Term\") unless terminated in accordance with this Clause."
+    },
+    "notice_days": {
+      "value": 30,
+      "quote": "Either Party may prevent renewal by giving written notice not less than thirty (30) days before the end of the then-current Term."
+    },
+    "notice_basis": {
+      "value": "calendar",
+      "quote": "Either Party may prevent renewal by giving written notice not less than thirty (30) days before the end of the then-current Term."
+    },
+    "fee_amount": {
+      "value": 60000,
+      "quote": "The Client shall pay a monthly fee of INR 60,000 (Rupees 60,000 only) plus applicable GST, payable in advance."
+    },
+    "fee_currency": {
+      "value": "INR",
+      "quote": "The Client shall pay a monthly fee of INR 60,000 (Rupees 60,000 only) plus applicable GST, payable in advance."
+    },
+    "fee_period": {
+      "value": "monthly",
+      "quote": "The Client shall pay a monthly fee of INR 60,000 (Rupees 60,000 only) plus applicable GST, payable in advance."
+    },
+    "end_date": null,
+    "warnings": [
+      "The file does not contain any amendment information, so fields related to amendments are not applicable."
+    ]
+  },
+  "error": null
+}

@@ -51,8 +51,18 @@ Fields:
 For an amendment, fill ONLY the fields the amendment changes (plus doc_type, amends_agreement_dated,
 vendor, effective_date); every other field value=null.
 
-JSON shape: {"doc_type": "...", "amends_agreement_dated": {"value":..,"quote":..},
- "vendor": {"value":..,"quote":..}, ... one key per field ..., "warnings": ["..."]}
+vendor is the OTHER party (the "Vendor"), never Saffron Stays.
+EVERY field except doc_type and warnings MUST be an object with both keys, including the text-valued
+fields. Example (shape only, values made up):
+{"doc_type": "contract",
+ "vendor": {"value": "Acme Ltd", "quote": "Acme Ltd (the \\"Vendor\\")"},
+ "term_type": {"value": "auto_renew", "quote": "shall automatically renew for successive periods of 12 months"},
+ "notice_days": {"value": 30, "quote": "not less than thirty (30) days before the end of the then-current Term"},
+ "notice_basis": {"value": "calendar", "quote": "not less than thirty (30) days before the end of the then-current Term"},
+ "fee_currency": {"value": "INR", "quote": "an annual fee of INR 100,000"},
+ "end_date": {"value": null, "quote": null},
+ ... every other field ...,
+ "warnings": []}
 
 FILE NAME: {filename}
 ---- FILE TEXT ----

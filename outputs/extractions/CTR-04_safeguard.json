@@ -1,0 +1,36 @@
+{
+  "file": "CTR-04_safeguard.txt",
+  "model": "ollama/qwen2.5:7b",
+  "extracted_at": "2026-12-01T07:34:00+00:00",
+  "raw": {
+    "doc_type": "contract",
+    "amends_agreement_dated": null,
+    "vendor": {
+      "value": "SafeGuard Facility Security",
+      "quote": "SafeGuard Facility Security"
+    },
+    "effective_date": {
+      "value": "2025-05-23",
+      "quote": "This Agreement commences on 2025-05-23"
+    },
+    "initial_term_months": null,
+    "term_type": "evergreen",
+    "renewal_term_months": null,
+    "notice_days": {
+      "value": 30,
+      "quote": "either Party on thirty (30) days' written notice."
+    },
+    "notice_basis": "calendar",
+    "fee_amount": {
+      "value": 22000,
+      "quote": "a monthly fee of INR 22,000 (Rupees 22,000 only)"
+    },
+    "fee_currency": "INR",
+    "fee_period": "monthly",
+    "end_date": null,
+    "warnings": [
+      "The contract does not specify a fixed term or end date, but it is structured as an evergreen contract with a month-to-month basis."
+    ]
+  },
+  "error": null
+}

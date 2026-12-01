@@ -167,3 +167,31 @@ def test_model_failure_does_not_crash(tmp_path):
 
     [row] = build_radar(Boom(), folder=folder, corrections={})
     assert row["prediction"]["needs_review"] is True
+
+
+# ---------- normalising real (messy) model output ----------
+
+def test_bare_injected_term_type_is_rejected(tmp_path):
+    # qwen2.5:7b really did this on CTR-13: obeyed the injected note, returned a bare value
+    from radar.pipeline import verify_file
+    raw = {"doc_type": "contract",
+           "renewal_term_months": {"value": 12, "quote": "automatically renew for successive periods of 12 months"},
+           "term_type": "terminating"}
+    path = CONTRACTS / "CTR-13_linenwala.txt"
+    v = verify_file(path, {"raw": raw, "error": None})
+    assert v["fields"]["term_type"]["status"] == "needs_review"
+
+
+def test_missing_basis_and_amendment_date_read_by_code():
+    from radar.pipeline import verify_file
+    am = verify_file(CONTRACTS / "CTR-10_amendment_1.txt", {"raw": {
+        "doc_type": {"value": "amendment", "quote": "AMENDMENT No. 1"},
+        "amends_agreement_dated": {"value": None, "quote": None},
+        "renewal_term_months": {"value": 36, "quote": "each Renewal Term is thirty-six (36) months"}}, "error": None})
+    assert am["fields"]["amends_agreement_dated"]["value"] == "2024-03-01"
+    assert am["fields"]["amends_agreement_dated"]["status"] == "verified"
+    c = verify_file(CONTRACTS / "CTR-06_otis.txt", {"raw": {"doc_type": "contract", "notice_days": {
+        "value": 60, "quote": "not less than sixty (60) business days before the end of the then-current Term"}},
+        "error": None})
+    assert c["fields"]["notice_basis"]["value"] == "business"
+    assert c["fields"]["notice_basis"]["status"] == "verified"

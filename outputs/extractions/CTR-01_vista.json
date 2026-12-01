@@ -1,0 +1,36 @@
+{
+  "file": "CTR-01_vista.txt",
+  "model": "ollama/qwen2.5:7b",
+  "extracted_at": "2026-12-01T07:33:33+00:00",
+  "raw": {
+    "doc_type": "contract",
+    "amends_agreement_dated": null,
+    "vendor": {
+      "value": "Vista Digital Signage",
+      "quote": "Vista Digital Signage (the \"Vendor\")"
+    },
+    "effective_date": {
+      "value": "2024-06-01",
+      "quote": "This Agreement is effective from June 1, 2024"
+    },
+    "initial_term_months": {
+      "value": 24,
+      "quote": "shall remain in force for a period of 24 months"
+    },
+    "term_type": "terminating",
+    "renewal_term_months": null,
+    "notice_days": null,
+    "notice_basis": null,
+    "fee_amount": {
+      "value": 480000,
+      "quote": "The Client shall pay an annual fee of INR 480,000"
+    },
+    "fee_currency": "INR",
+    "fee_period": "annual",
+    "end_date": null,
+    "warnings": [
+      "The contract does not specify the number of months for renewal terms or the notice period for termination, and the fee includes GST which is not specified as a separate amount."
+    ]
+  },
+  "error": null
+}

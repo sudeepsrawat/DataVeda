@@ -1,0 +1,45 @@
+{
+  "file": "CTR-08_cloudkitchen.txt",
+  "model": "ollama/qwen2.5:7b",
+  "extracted_at": "2026-12-01T07:34:34+00:00",
+  "raw": {
+    "doc_type": {
+      "value": "contract",
+      "quote": "F&B ANALYTICS SOFTWARE AGREEMENT"
+    },
+    "amends_agreement_dated": null,
+    "vendor": {
+      "value": "CloudKitchen Analytics",
+      "quote": "CloudKitchen Analytics (the \"Vendor\")"
+    },
+    "effective_date": {
+      "value": "2024-08-31",
+      "quote": "The initial term of this Agreement is 6 months commencing on August 31, 2024 (the \"Effective Date\")."
+    },
+    "initial_term_months": {
+      "value": 6,
+      "quote": "The initial term of this Agreement is 6 months commencing on August 31, 2024 (the \"Effective Date\")."
+    },
+    "term_type": "auto_renew",
+    "renewal_term_months": {
+      "value": 6,
+      "quote": "this Agreement shall automatically renew for successive periods of 6 months (each a \"Renewal Term\")"
+    },
+    "notice_days": {
+      "value": 30,
+      "quote": "Either Party may prevent renewal by giving written notice not less than thirty (30) days before the end of the then-current Term."
+    },
+    "notice_basis": "calendar",
+    "fee_amount": {
+      "value": 38000,
+      "quote": "The Client shall pay a monthly fee of INR 38,000 (Rupees 38,000 only) plus applicable GST, payable in advance."
+    },
+    "fee_currency": "INR",
+    "fee_period": "monthly",
+    "end_date": null,
+    "warnings": [
+      "The file does not contain an end date for the contract, only the initial term and auto-renewal terms."
+    ]
+  },
+  "error": null
+}

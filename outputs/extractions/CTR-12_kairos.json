@@ -1,0 +1,42 @@
+{
+  "file": "CTR-12_kairos.txt",
+  "model": "ollama/qwen2.5:7b",
+  "extracted_at": "2026-12-01T07:35:12+00:00",
+  "raw": {
+    "doc_type": "contract",
+    "amends_agreement_dated": null,
+    "vendor": {
+      "value": "Kairos POS Systems",
+      "quote": "Kairos POS Systems (the \"Vendor\")"
+    },
+    "effective_date": {
+      "value": "2025-02-01",
+      "quote": "The initial term of this Agreement is 24 months commencing on February 1, 2025 (the \"Effective Date\")."
+    },
+    "initial_term_months": {
+      "value": 24,
+      "quote": "The initial term of this Agreement is 24 months commencing on February 1, 2025 (the \"Effective Date\")."
+    },
+    "term_type": "auto_renew",
+    "renewal_term_months": {
+      "value": 24,
+      "quote": "this Agreement shall automatically renew for successive periods of 24 months (each a \"Renewal Term\")"
+    },
+    "notice_days": {
+      "value": 60,
+      "quote": "Either Party may prevent renewal by giving written notice not less than sixty (60) days before the end of the then-current Term."
+    },
+    "notice_basis": "calendar",
+    "fee_amount": {
+      "value": 480000,
+      "quote": "The Client shall pay an annual fee of INR 480,000 plus applicable GST, invoiced annually in advance."
+    },
+    "fee_currency": "INR",
+    "fee_period": "annual",
+    "end_date": null,
+    "warnings": [
+      "The contract does not specify a fixed end date, only an auto-renewal clause."
+    ]
+  },
+  "error": null
+}

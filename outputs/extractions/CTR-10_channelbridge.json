@@ -1,0 +1,45 @@
+{
+  "file": "CTR-10_channelbridge.txt",
+  "model": "ollama/qwen2.5:7b",
+  "extracted_at": "2026-12-01T07:34:50+00:00",
+  "raw": {
+    "doc_type": {
+      "value": "contract",
+      "quote": "CHANNEL MANAGER AND OTA CONNECTIVITY AGREEMENT"
+    },
+    "amends_agreement_dated": null,
+    "vendor": {
+      "value": "ChannelBridge Technologies",
+      "quote": "ChannelBridge Technologies (the \"Vendor\")"
+    },
+    "effective_date": {
+      "value": "2024-03-01",
+      "quote": "The initial term of this Agreement is 36 months commencing on the 1st day of March, 2024 (the \"Effective Date\")."
+    },
+    "initial_term_months": {
+      "value": 36,
+      "quote": "The initial term of this Agreement is 36 months commencing on the 1st day of March, 2024 (the \"Effective Date\")."
+    },
+    "term_type": "auto_renew",
+    "renewal_term_months": {
+      "value": 12,
+      "quote": "Upon expiry of the initial term, this Agreement shall automatically renew for successive periods of 12 months (each a \"Renewal Term\") unless terminated in accordance with this Clause."
+    },
+    "notice_days": {
+      "value": 90,
+      "quote": "Either Party may prevent renewal by giving written notice not less than ninety (90) days before the end of the then-current Term."
+    },
+    "notice_basis": "calendar",
+    "fee_amount": {
+      "value": 1800000,
+      "quote": "The Client shall pay an annual fee of INR 1,800,000 plus applicable GST, invoiced annually in advance."
+    },
+    "fee_currency": "INR",
+    "fee_period": "annual",
+    "end_date": null,
+    "warnings": [
+      "The contract does not specify an end date for the agreement, only that it auto-renews unless terminated with 90 days' notice."
+    ]
+  },
+  "error": null
+}

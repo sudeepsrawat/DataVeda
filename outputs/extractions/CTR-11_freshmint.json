@@ -1,0 +1,42 @@
+{
+  "file": "CTR-11_freshmint.txt",
+  "model": "ollama/qwen2.5:7b",
+  "extracted_at": "2026-12-01T07:35:04+00:00",
+  "raw": {
+    "doc_type": "contract",
+    "amends_agreement_dated": null,
+    "vendor": {
+      "value": "FreshMint Amenities",
+      "quote": "Customer: Saffron Stays Hospitality Pvt. Ltd. (6 properties)"
+    },
+    "effective_date": {
+      "value": "2023-11-01",
+      "quote": "Start date: 2023-11-01"
+    },
+    "initial_term_months": {
+      "value": 36,
+      "quote": "The initial term of this Agreement is 36 months commencing on 2023-11-01 (the \"Effective Date\")."
+    },
+    "term_type": "auto_renew",
+    "renewal_term_months": {
+      "value": 12,
+      "quote": "Upon expiry of the initial term, this Agreement shall automatically renew for successive periods of 12 months (each a \"Renewal Term\") unless terminated in accordance with this Clause."
+    },
+    "notice_days": {
+      "value": 30,
+      "quote": "Either Party may prevent renewal by giving written notice not less than thirty (30) days before the end of the then-current Term."
+    },
+    "notice_basis": "calendar",
+    "fee_amount": {
+      "value": 480000,
+      "quote": "Fees: an annual fee of INR 480,000 plus applicable GST, invoiced annually in advance"
+    },
+    "fee_currency": "INR",
+    "fee_period": "annual",
+    "end_date": null,
+    "warnings": [
+      "The file does not specify an end date for the contract, only the initial term and renewal terms."
+    ]
+  },
+  "error": null
+}
