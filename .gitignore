@@ -4,3 +4,5 @@ __pycache__/
 .venv/
 data/*.pdf
 data/Project_Renewal_Radar_data_pack/
+data/corrections.json.bak
+.pytest_cache/
