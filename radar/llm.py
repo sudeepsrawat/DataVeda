@@ -2,7 +2,8 @@
 
 The LLM only *reads*: it returns contract terms with verbatim quotes. It never
 computes dates. Providers:
-  gemini  - real model (needs GEMINI_API_KEY)
+  ollama  - local model via Ollama (default qwen2.5:7b), no key
+  gemini  - hosted model (needs GEMINI_API_KEY)
   replay  - returns the JSON a previous real run saved in outputs/extractions/
   fake    - canned dicts passed in code (tests)
 """
@@ -95,6 +96,26 @@ class GeminiExtractor:
         return _parse_json(resp.text)
 
 
+class OllamaExtractor:
+    """Local model via Ollama's HTTP API (stdlib only, no SDK)."""
+
+    def __init__(self, model: str | None = None, host: str | None = None):
+        self.name = "ollama/" + (model or os.environ.get("OLLAMA_MODEL", "qwen2.5:7b"))
+        self.model = self.name.split("/", 1)[1]
+        self.host = (host or os.environ.get("OLLAMA_HOST", "http://localhost:11434")).rstrip("/")
+
+    def extract(self, filename: str, text: str) -> dict:
+        import urllib.request
+
+        prompt = PROMPT.replace("{filename}", filename).replace("{text}", text)
+        body = json.dumps({"model": self.model, "prompt": prompt, "format": "json", "stream": False,
+                           "options": {"temperature": 0, "num_ctx": 8192}}).encode()
+        req = urllib.request.Request(f"{self.host}/api/generate", data=body,
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=300) as r:
+            return _parse_json(json.loads(r.read())["response"])
+
+
 class ReplayExtractor:
     """Replays a previous real run so the app and tests work with no API key."""
 
@@ -121,6 +142,8 @@ class FakeExtractor:
 def get_extractor(provider: str, cache_dir: Path) -> Extractor:
     if provider == "gemini":
         return GeminiExtractor()
+    if provider == "ollama":
+        return OllamaExtractor()
     if provider == "replay":
         return ReplayExtractor(cache_dir)
     raise ValueError(f"unknown provider {provider!r}")
