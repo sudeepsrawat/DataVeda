@@ -7,13 +7,14 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from . import dates
-from .llm import FIELDS, Extractor
+from .llm import FIELDS, Extractor, ReplayExtractor
 from .verify import dates_in, injection_spans, norm, quote_in_source, term_type_evidence, verify_field
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTRACTS = ROOT / "data" / "contracts"
 EXTRACTIONS = ROOT / "outputs" / "extractions"      # raw model output, one JSON per file (= replay cache)
 CORRECTIONS = ROOT / "data" / "corrections.json"     # human decisions, kept apart from model output
+CHANGES_FILE = ROOT / "outputs" / "changes.json"     # what changed in the last run, and which document caused it
 USD_TO_INR = 84
 
 # fields an amendment may NOT override (they describe the amendment itself)
@@ -65,12 +66,11 @@ QUOTE_FROM = {"term_type": ["renewal_term_months", "notice_days", "initial_term_
 AMENDS_RE = re.compile(r"AMENDMENT[^\n]*?AGREEMENT DATED ([^\n]+)", re.I)
 
 
-def normalize_raw(raw: dict, source: str, inj: list[str] = ()) -> tuple[dict, list[str]]:
+def normalize_raw(raw: dict, source: str, inj: list[str] = (),
+                  is_amendment: bool = False) -> tuple[dict, list[str]]:
     """Coerce model output to {field: {value, quote}} and fill gaps from the source by code."""
     notes: list[str] = []
     raw = dict(raw or {})
-    dt = raw.get("doc_type")
-    raw["doc_type"] = dt.get("value") if isinstance(dt, dict) else dt
     for f in FIELDS + ["amends_agreement_dated"]:
         v = raw.get(f)
         raw[f] = dict(v) if isinstance(v, dict) else {"value": v, "quote": None}
@@ -119,7 +119,7 @@ def normalize_raw(raw: dict, source: str, inj: list[str] = ()) -> tuple[dict, li
         raw["notice_basis"] = {"value": basis, "quote": nd["quote"], "derived_by_code": True}
         notes.append(f"notice basis '{basis}' read by code from the notice clause (model left it blank)")
     # amendment header names the agreement it amends -> code reads it if the model didn't
-    if raw["doc_type"] == "amendment" and raw["amends_agreement_dated"]["value"] is None:
+    if is_amendment and raw["amends_agreement_dated"]["value"] is None:
         m = AMENDS_RE.search(source)
         if m:
             ds = dates_in(m.group(0))
@@ -129,18 +129,19 @@ def normalize_raw(raw: dict, source: str, inj: list[str] = ()) -> tuple[dict, li
     return raw, notes
 
 
-def verify_file(path: Path, extraction: dict) -> dict:
+def verify_file(path: Path, extraction: dict, is_amendment: bool = False) -> dict:
+    """is_amendment comes from the file name (as grouping does), not from the model's doc_type."""
     source = path.read_text(encoding="utf-8")
     inj = injection_spans(source)
-    raw, notes = normalize_raw(extraction.get("raw"), source, inj) if extraction.get("raw") else ({}, [])
+    raw, notes = (normalize_raw(extraction["raw"], source, inj, is_amendment)
+                  if extraction.get("raw") else ({}, []))
     warnings = [w for w in (raw.get("warnings") or []) if isinstance(w, str)] + notes
     if inj:  # never echo the model's paraphrase of an injected instruction as if it were a finding
         warnings = [w for w in warnings if not any(norm(w)[:40] in norm(p) for p in inj)]
-    if inj:
         warnings.append("File contains text addressed to automated systems; it was ignored as a "
                         "contract term: \"" + inj[0][:160] + "\"")
     fields = {}
-    keys = FIELDS + (["amends_agreement_dated"] if raw.get("doc_type") == "amendment" else [])
+    keys = FIELDS + (["amends_agreement_dated"] if is_amendment else [])
     for f in keys:
         rec = verify_field(f, raw.get(f), source, inj)
         rec["file"] = path.name
@@ -150,8 +151,7 @@ def verify_file(path: Path, extraction: dict) -> dict:
         if item.get("derived_by_code"):
             rec["note"] = "read by code from the source (model left it blank)"
         fields[f] = rec
-    return {"file": path.name, "doc_type": raw.get("doc_type"), "fields": fields,
-            "warnings": warnings, "error": extraction.get("error")}
+    return {"file": path.name, "fields": fields, "warnings": warnings, "error": extraction.get("error")}
 
 
 def load_corrections(path: Path = CORRECTIONS) -> dict:
@@ -271,7 +271,6 @@ def compute(cid: str, merged: dict, today: date = dates.TODAY) -> dict:
         if out["notice_deadline"] is None:
             review.append("notice deadline could not be confirmed")
 
-    # needs review only if something still unresolved (human corrections clear their field)
     # An amendment we couldn't read or link may change any term (notice, renewal, fee, even end the
     # contract), so nothing it could affect is shown: a stale date next to a badge is still a wrong date.
     if merged.get("unresolved_amendments"):
@@ -286,7 +285,6 @@ def compute(cid: str, merged: dict, today: date = dates.TODAY) -> dict:
 def build_radar(extractor: Extractor | None = None, save: bool = False, folder: Path = CONTRACTS,
                 corrections: dict | None = None, today: date = dates.TODAY, reuse: bool = False) -> list[dict]:
     """extractor=None -> read saved extractions (replay)."""
-    from .llm import ReplayExtractor
     extractor = extractor or ReplayExtractor(EXTRACTIONS)
     corrections = load_corrections() if corrections is None else corrections
     rows = []
@@ -296,16 +294,13 @@ def build_radar(extractor: Extractor | None = None, save: bool = False, folder: 
                          "review_reasons": ["amendment found but no base contract"], "fields": {}, "warnings": []})
             continue
         base = verify_file(g["base"], extract_file(extractor, g["base"], save, reuse))
-        ams = [verify_file(p, extract_file(extractor, p, save, reuse)) for p in g["amendments"]]
+        ams = [verify_file(p, extract_file(extractor, p, save, reuse), is_amendment=True) for p in g["amendments"]]
         merged = merge(cid, base, ams, corrections)
         merged["problems"] += g.get("problems", [])
         row = compute(cid, merged, today)
         row["files"] = [g["base"].name] + [p.name for p in g["amendments"]]
         rows.append(row)
     return rows
-
-
-CHANGES_FILE = ROOT / "outputs" / "changes.json"
 
 
 def diff_runs(old_preds: dict[str, dict], rows: list[dict], prev_files: set[str]) -> dict:

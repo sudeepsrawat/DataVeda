@@ -1,7 +1,9 @@
-"""Run extraction over every contract and write outputs/predictions.jsonl + predictions.meta.json.
+"""Run the pipeline over data/contracts/ and write outputs/predictions.jsonl, predictions.meta.json, changes.json.
 
-  python run_pipeline.py --provider gemini   # real model, saves outputs/extractions/*.json
-  python run_pipeline.py --provider replay   # recompute from saved extractions (no key needed)
+  python run_pipeline.py --provider ollama              # real local model; saves outputs/extractions/*.json
+  python run_pipeline.py --provider ollama --new-only   # only documents without a saved extraction
+  python run_pipeline.py --provider gemini              # hosted model (GEMINI_API_KEY in .env)
+  python run_pipeline.py --provider replay              # recompute from saved extractions (no model, no key)
 """
 import argparse
 import json
@@ -27,7 +29,6 @@ def main():
     ap.add_argument("--provider", default=os.environ.get("LLM_PROVIDER", "replay"))
     ap.add_argument("--with-corrections", action="store_true",
                     help="apply data/corrections.json (default: pipeline alone, so the scored file is the model+code)")
-    ap.add_argument("--no-corrections", action="store_true", help="(default; kept for compatibility)")
     ap.add_argument("--new-only", action="store_true",
                     help="send only documents without a saved extraction to the model; reuse the rest")
     a = ap.parse_args()
@@ -53,7 +54,7 @@ def main():
     changes = pipeline.diff_runs(old_preds, rows, prev_files)
     if changes or not pipeline.CHANGES_FILE.exists():
         pipeline.CHANGES_FILE.write_text(json.dumps({
-            "compared_to_run_at": prev_meta.get("run_at"),
+            "compared_to_run_at": prev_meta.get("predictions_written_at") or prev_meta.get("run_at"),
             "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "changes": changes}, indent=2), encoding="utf-8")
     for cid, c in changes.items():
@@ -63,19 +64,17 @@ def main():
     with open(out / "predictions.jsonl", "w", encoding="utf-8") as f:
         for r in sorted(rows, key=lambda r: r["prediction"]["contract_id"]):
             f.write(json.dumps(r["prediction"]) + "\n")
-    model = ex.name
-    if a.provider == "replay":  # report the model that actually produced the extractions
-        metas = [json.loads(p.read_text(encoding="utf-8")) for p in pipeline.EXTRACTIONS.glob("*.json")]
-        model = sorted({m["model"] for m in metas}) or ["none"]
-        model = ",".join(model)
-    meta = {"model": model, "provider": a.provider,
-            "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    # describe the model run that actually produced the extractions (a replay doesn't re-run the model)
+    extractions = [json.loads(p.read_text(encoding="utf-8")) for p in pipeline.EXTRACTIONS.glob("*.json")]
+    meta = {"model": ",".join(sorted({x["model"] for x in extractions})) or "none",
+            "model_run_at": max((x["extracted_at"] for x in extractions), default=None),
+            "first_extraction_at": min((x["extracted_at"] for x in extractions), default=None),
+            "predictions_written_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "provider": a.provider,
             "today_rule": pipeline.dates.TODAY.isoformat(),
             "human_corrections_applied": a.with_corrections,
             "contracts": len(rows), "needs_review": sum(r["prediction"]["needs_review"] for r in rows),
-            "files": sorted(f for r in rows for f in r.get("files", [])),
-            "extraction_models": sorted({json.loads(p.read_text(encoding="utf-8"))["model"]
-                                         for p in pipeline.EXTRACTIONS.glob("*.json")})}
+            "files": sorted(f for r in rows for f in r.get("files", []))}
     (out / "predictions.meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     for r in sorted(rows, key=pipeline.sort_key):
         p = r["prediction"]

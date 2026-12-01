@@ -1,4 +1,4 @@
 fastapi>=0.110
 uvicorn>=0.27
-google-genai>=1.0
 pytest>=8
+# optional, only for --provider gemini:  pip install google-genai

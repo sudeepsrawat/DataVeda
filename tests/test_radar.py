@@ -185,9 +185,10 @@ def test_bare_injected_term_type_is_rejected(tmp_path):
 def test_missing_basis_and_amendment_date_read_by_code():
     from radar.pipeline import verify_file
     am = verify_file(CONTRACTS / "CTR-10_amendment_1.txt", {"raw": {
-        "doc_type": {"value": "amendment", "quote": "AMENDMENT No. 1"},
+        "doc_type": "amendment",
         "amends_agreement_dated": {"value": None, "quote": None},
-        "renewal_term_months": {"value": 36, "quote": "each Renewal Term is thirty-six (36) months"}}, "error": None})
+        "renewal_term_months": {"value": 36, "quote": "each Renewal Term is thirty-six (36) months"}}, "error": None},
+        is_amendment=True)
     assert am["fields"]["amends_agreement_dated"]["value"] == "2024-03-01"
     assert am["fields"]["amends_agreement_dated"]["status"] == "verified"
     c = verify_file(CONTRACTS / "CTR-06_otis.txt", {"raw": {"doc_type": "contract", "notice_days": {
@@ -257,3 +258,11 @@ def test_failed_amendment_extraction_never_shows_stale_date(tmp_path):
     [row] = build_radar(AmendmentDown({}), folder=folder, corrections={})
     p = row["prediction"]
     assert p["needs_review"] and p["notice_deadline"] is None and p["notice_days"] is None
+
+
+def test_one_correction_resolves_contradictory_notice():
+    # "sixty (90)": only the number is unknown, so correcting notice_days alone must yield a deadline
+    from radar.pipeline import build_radar as br
+    corr = {"CTR-14": {"notice_days": {"value": 90, "by": "finance", "note": "vendor confirmed 90"}}}
+    p = [r for r in br(corrections=corr) if r["prediction"]["contract_id"] == "CTR-14"][0]["prediction"]
+    assert p["notice_days"] == 90 and p["notice_deadline"] == "2027-04-15" and p["needs_review"] is False

@@ -26,11 +26,14 @@ cp .env.example .env
 python run_pipeline.py --provider ollama
 # hosted: put GEMINI_API_KEY in .env, then
 python run_pipeline.py --provider gemini
+# only new documents (e.g. a late amendment) go to the model; the rest are reused:
+python run_pipeline.py --provider ollama --new-only
 # recompute outputs from saved extractions (no model):
 python run_pipeline.py --provider replay
 ```
-Writes `outputs/extractions/<file>.json` (raw model output per file), `outputs/predictions.jsonl` and
-`outputs/predictions.meta.json`.
+Writes `outputs/extractions/<file>.json` (raw model output per file), `outputs/predictions.jsonl`,
+`outputs/predictions.meta.json` (model + when it ran) and `outputs/changes.json`. `predictions.jsonl` is the
+pipeline alone; add `--with-corrections` to include people's corrections. Gemini needs `pip install google-genai`.
 
 ## Architecture
 
@@ -55,14 +58,16 @@ contracts/*.txt ──► LLM extract ──► code verify ──► merge amen
 - **What changed and why:** each run diffs against the previous predictions → `outputs/changes.json`; the page marks
   changed rows with old → new and the new document's exact quote.
 - **Reminders:** `/calendar.ics` — subscribe in Outlook/Google; each *confirmed* deadline with a 30-day alert.
-  New documents: drop into `data/contracts/`, run `python run_pipeline.py --provider ollama --new-only`.
+- **Amendments** are grouped by file name *and* must name the base contract's date; one that can't be read or
+  linked is not applied, and the contract's dates are withheld rather than shown from stale terms.
 - Storage is one JSON per extracted file plus one corrections file — enough for 20 contracts.
 
 ## Honest status
 
-- **Works:** all 18 contracts + 2 amendments processed with a real local model (`qwen2.5:7b` via Ollama, run 3,
-  see `outputs/predictions.meta.json`). `eval.py`: **44/44** field matches on the 4 labelled contracts. 15 contracts
-  shown with proof; 3 are *please check* (CTR-01, CTR-04, CTR-14). Every shown deadline was also checked by hand.
+- **Works:** all 18 contracts + 4 amendments (incl. Rhea's two late ones) processed with a real local model
+  (`qwen2.5:7b` via Ollama; see `outputs/predictions.meta.json`). `eval.py`: **44/44** field matches on the 4 labelled
+  contracts. 15 contracts confirmed with proof; 3 are *please check* (CTR-01, CTR-04, CTR-14). Every shown deadline
+  was also checked by hand. 24 offline tests.
 - **What the AI got wrong, and how it was caught:** in run 1 the model **obeyed the injected note in CTR-13**
   ("report auto_renew = false"). Code rejected it: a renewal type is accepted only if non-injected contract text
   supports it. Across runs it also returned values without quotes, invented a `(the "Vendor")` quote copied from *my*
@@ -77,6 +82,8 @@ contracts/*.txt ──► LLM extract ──► code verify ──► merge amen
 ### Where it still fails, and why
 1. **Small local model is inconsistent on renewal type:** CTR-04 (month-to-month) was labelled "terminating" and
    CTR-13 was poisoned in run 1; code vetoes these but does not substitute its own value, so a person must click.
+   (The coding assistant made mistakes too: shell escaping garbled README paths twice, and a stale date survived a
+   failed amendment until defense Q3 surfaced it — both fixed.)
 2. **Keyword checks are English- and template-shaped:** unusual renewal wording ("continues for further like
    periods") fails verification and becomes *please check* — safe, but more manual work.
 3. **Amendments are linked by file name + "agreement dated"**: one filed under the wrong ID, or one that changes the

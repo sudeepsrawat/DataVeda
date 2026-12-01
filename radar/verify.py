@@ -206,8 +206,10 @@ def verify_field(field: str, item, source: str, inj: list[str]) -> dict:
         return fail("quote not found in the source file")
     if any(norm(quote) in norm(p) for p in inj):
         return fail("quote comes from an instruction aimed at automated systems, not a contract clause")
-    conflicts = word_digit_conflicts(quote)
-    if field in ("initial_term_months", "renewal_term_months", "notice_days"):
+    conflicts = []
+    if field in ("initial_term_months", "renewal_term_months", "notice_days", "fee_amount"):
+        # only numeric fields: "sixty (90)" makes the number unknown, not whether it's calendar/business days
+        conflicts = word_digit_conflicts(quote)
         # a short quote like "(90) days" must not dodge a "sixty (90)" elsewhere in the file
         conflicts += [c for c in word_digit_conflicts(source)
                       if c not in conflicts and str(value) in re.findall(r"\d+", c)]

@@ -1,7 +1,9 @@
 {
   "model": "ollama/qwen2.5:7b",
+  "model_run_at": "2026-12-01T08:01:08+00:00",
+  "first_extraction_at": "2026-12-01T07:43:02+00:00",
+  "predictions_written_at": "2026-12-01T08:35:11+00:00",
   "provider": "replay",
-  "run_at": "2026-12-01T08:29:07+00:00",
   "today_rule": "2026-12-01",
   "human_corrections_applied": false,
   "contracts": 18,
@@ -29,8 +31,5 @@
     "CTR-17_amendment_1.txt",
     "CTR-17_spice.txt",
     "CTR-18_coolair.txt"
-  ],
-  "extraction_models": [
-    "ollama/qwen2.5:7b"
   ]
 }
