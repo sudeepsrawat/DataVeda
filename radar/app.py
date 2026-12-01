@@ -19,6 +19,8 @@ LABELS = {
     "term_type": "Renewal type", "renewal_term_months": "Renewal term (months)", "notice_days": "Notice (days)",
     "notice_basis": "Notice basis", "fee_amount": "Fee amount", "fee_currency": "Fee currency",
     "fee_period": "Fee period", "end_date": "Agreed end date",
+    "auto_renew": "Auto-renew", "status": "Status", "current_term_end": "Current term end",
+    "notice_deadline": "Notice deadline", "annual_fee_inr": "Annual fee (INR)", "needs_review": "Please check",
 }
 CHOICES = {
     "term_type": ["auto_renew", "no_renewal", "evergreen", "terminating"],
@@ -44,7 +46,9 @@ details{margin-top:4px} summary{cursor:pointer;color:#0969da;font-size:13px}
 .why{color:#a40e26;font-size:13px} .warn{color:#7d4e00;font-size:13px}
 form.fix{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px} form.fix input,form.fix select{font-size:13px;padding:2px 4px}
 .check{color:#a40e26;font-weight:600}
-.summary{display:flex;gap:12px;margin:12px 0}.card{padding:8px 14px;border-radius:8px;border:1px solid #d0d7de}
+.chg{margin:6px 0;padding:6px 8px;background:#fbefff;border-left:3px solid #8250df;font-size:13px;border-radius:4px}
+.chg ul{margin:2px 0 4px 18px;padding:0}
+.summary{flex-wrap:wrap;display:flex;gap:12px;margin:12px 0}.card{padding:8px 14px;border-radius:8px;border:1px solid #d0d7de}
 """
 
 
@@ -128,9 +132,71 @@ def _fix_form(cid: str, row: dict) -> str:
             f'<small style="color:#57606a">dates YYYY-MM-DD · {e(hint)}</small>')
 
 
+def _load_changes() -> dict:
+    if pipeline.CHANGES_FILE.exists():
+        return json.loads(pipeline.CHANGES_FILE.read_text(encoding="utf-8"))
+    return {"changes": {}}
+
+
+def _fmt(v):
+    if v is None:
+        return "—"
+    if isinstance(v, str) and len(v) == 10 and v[4] == "-":
+        return f"{date.fromisoformat(v):%d %b %Y}"
+    return str(v)
+
+
+def _change_box(c: dict) -> str:
+    if not c:
+        return ""
+    lines = "".join(f'<li>{e(LABELS.get(x["field"], x["field"]).replace("_", " "))}: '
+                    f'<s>{e(_fmt(x["old"]))}</s> → <b>{e(_fmt(x["new"]))}</b></li>' for x in c.get("fields", []))
+    why = []
+    for b in c.get("because", []):
+        if b.get("quote"):
+            link = f'/source/{urlquote(b["file"])}?q={urlquote(b["quote"])}'
+            why.append(f'<span class="q">“{e(b["quote"])}”</span><small>— <a href="{link}">{e(b["file"])}</a></small>')
+        elif b.get("file"):
+            why.append(f'<small>new document: {e(b["file"])}</small>')
+        elif b.get("note"):
+            why.append(f'<small>{e(b["note"])}</small>')
+    title = "New contract" if c.get("new_contract") else "Changed in the last update"
+    return (f'<div class="chg"><b>↻ {title}</b><ul>{lines}</ul>'
+            f'{"<div>Why:</div>" + "".join(why) if why else ""}</div>')
+
+
+@app.get("/calendar.ics")
+def calendar():
+    """Subscribe in Outlook/Google Calendar: each CONFIRMED notice deadline, with an alert
+    30 days before. 'Please check' items are left out on purpose — no unconfirmed date is sent."""
+    from fastapi.responses import Response
+    rows = pipeline.build_radar()
+    now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    ev = []
+    for r in rows:
+        p = r["prediction"]
+        if p.get("needs_review") or not p.get("notice_deadline"):
+            continue
+        d = date.fromisoformat(p["notice_deadline"])
+        fee = f"₹{p['annual_fee_inr']:,}/yr" if p.get("annual_fee_inr") else ""
+        q = r["fields"].get("notice_days", {}).get("quote") or ""
+        ev.append("\r\n".join([
+            "BEGIN:VEVENT", f"UID:{p['contract_id']}-{d:%Y%m%d}@renewal-radar", f"DTSTAMP:{now}",
+            f"DTSTART;VALUE=DATE:{d:%Y%m%d}", f"SUMMARY:Notice deadline: {p['vendor']} ({p['contract_id']})",
+            "DESCRIPTION:" + f"Last day to send non-renewal notice. Term ends {p['current_term_end']}. {fee} "
+            f"Contract: {q}".replace(",", "\\,").replace(";", "\\;"),
+            "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-P30D", "DESCRIPTION:Notice deadline in 30 days", "END:VALARM",
+            "END:VEVENT"]))
+    body = "\r\n".join(["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Renewal Radar//EN",
+                        "X-WR-CALNAME:Saffron Stays notice deadlines", *ev, "END:VCALENDAR"]) + "\r\n"
+    return Response(body, media_type="text/calendar",
+                    headers={"Content-Disposition": "attachment; filename=notice-deadlines.ics"})
+
+
 @app.get("/", response_class=HTMLResponse)
 def radar():
     rows = sorted(pipeline.build_radar(), key=pipeline.sort_key)
+    changes = _load_changes()
     counts = {k: sum(_bucket(r["prediction"]) == k for r in rows) for k in ("over", "soon", "rev")}
     body = []
     for r in rows:
@@ -148,7 +214,7 @@ def radar():
         body.append(f"""<tr class="r-{b}">
 <td>{_deadline_cell(p)}</td>
 <td><b>{e(str(p.get("vendor") or cid))}</b> <small>{e(cid)}</small>
- <br><small>{e(", ".join(r.get("files", [])))}</small>{reasons}{warns}
+ <br><small>{e(", ".join(r.get("files", [])))}</small>{_change_box(changes["changes"].get(cid))}{reasons}{warns}
  <details {"open" if p.get("needs_review") else ""}><summary>proof from the contract{" & fix" if p.get("needs_review") else ""}</summary>
  {_evidence(cid, r)}{_fix_form(cid, r)}</details></td>
 <td>{_val(p, "status")}</td><td>{ar}</td><td>{renewal}</td><td>{notice}</td>
@@ -163,7 +229,8 @@ could not confirm against the contract text is marked <span class="b rev">PLEASE
 <div class="summary"><div class="card"><span class="b over">overdue</span> {counts["over"]}</div>
 <div class="card"><span class="b soon">due ≤ 90 days</span> {counts["soon"]}</div>
 <div class="card"><span class="b rev">please check</span> {counts["rev"]}</div>
-<div class="card">{len(rows)} contracts · confirmed running cost ₹{total_fee:,}/yr</div></div>
+<div class="card">{len(rows)} contracts · confirmed running cost ₹{total_fee:,}/yr</div>
+<div class="card"><a href="/calendar.ics">📅 Calendar: reminders 30 days before each confirmed deadline</a></div></div>
 <table><tr><th>Notice deadline</th><th>Vendor · proof</th><th>Status</th><th>Auto-renew</th><th>Renewal term</th>
 <th>Notice</th><th>Annual fee (INR, ex-tax)</th><th>Current term ends</th></tr>{"".join(body)}</table>
 </body></html>"""

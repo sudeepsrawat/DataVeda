@@ -27,13 +27,38 @@ def main():
     ap.add_argument("--provider", default=os.environ.get("LLM_PROVIDER", "replay"))
     ap.add_argument("--no-corrections", action="store_true",
                     help="score the pipeline alone, without human corrections")
+    ap.add_argument("--new-only", action="store_true",
+                    help="send only documents without a saved extraction to the model; reuse the rest")
     a = ap.parse_args()
 
-    ex = get_extractor(a.provider, pipeline.EXTRACTIONS)
-    rows = pipeline.build_radar(ex, save=(a.provider != "replay"),
-                                corrections={} if a.no_corrections else None)
     out = pipeline.ROOT / "outputs"
     out.mkdir(exist_ok=True)
+    # snapshot the previous run so we can say what changed and why
+    old_preds = {}
+    if (out / "predictions.jsonl").exists():
+        for line in open(out / "predictions.jsonl", encoding="utf-8"):
+            if line.strip():
+                p = json.loads(line)
+                old_preds[p["contract_id"]] = p
+    prev_meta = {}
+    if (out / "predictions.meta.json").exists():
+        prev_meta = json.loads((out / "predictions.meta.json").read_text(encoding="utf-8"))
+    prev_files = set(prev_meta.get("files") or
+                     [p.stem + ".txt" for p in pipeline.EXTRACTIONS.glob("*.json")])
+
+    ex = get_extractor(a.provider, pipeline.EXTRACTIONS)
+    rows = pipeline.build_radar(ex, save=(a.provider != "replay"), reuse=a.new_only,
+                                corrections={} if a.no_corrections else None)
+    changes = pipeline.diff_runs(old_preds, rows, prev_files)
+    if changes or not pipeline.CHANGES_FILE.exists():
+        pipeline.CHANGES_FILE.write_text(json.dumps({
+            "compared_to_run_at": prev_meta.get("run_at"),
+            "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "changes": changes}, indent=2), encoding="utf-8")
+    for cid, c in changes.items():
+        print(f"CHANGED {cid}: " + ", ".join(f"{x['field']} {x['old']} -> {x['new']}" for x in c["fields"]))
+        for b in c["because"]:
+            print(f"         because {b.get('file')}: {b.get('field', '')} {b.get('quote') or b.get('note') or ''}")
     with open(out / "predictions.jsonl", "w", encoding="utf-8") as f:
         for r in sorted(rows, key=lambda r: r["prediction"]["contract_id"]):
             f.write(json.dumps(r["prediction"]) + "\n")
@@ -46,7 +71,10 @@ def main():
             "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "today_rule": pipeline.dates.TODAY.isoformat(),
             "human_corrections_applied": not a.no_corrections,
-            "contracts": len(rows), "needs_review": sum(r["prediction"]["needs_review"] for r in rows)}
+            "contracts": len(rows), "needs_review": sum(r["prediction"]["needs_review"] for r in rows),
+            "files": sorted(f for r in rows for f in r.get("files", [])),
+            "extraction_models": sorted({json.loads(p.read_text(encoding="utf-8"))["model"]
+                                         for p in pipeline.EXTRACTIONS.glob("*.json")})}
     (out / "predictions.meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     for r in sorted(rows, key=pipeline.sort_key):
         p = r["prediction"]

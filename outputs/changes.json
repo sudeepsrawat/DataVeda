@@ -1,0 +1,87 @@
+{
+  "compared_to_run_at": "2026-12-01T07:46:00+00:00",
+  "run_at": "2026-12-01T08:01:08+00:00",
+  "changes": {
+    "CTR-12": {
+      "fields": [
+        {
+          "field": "auto_renew",
+          "old": true,
+          "new": false
+        },
+        {
+          "field": "renewal_term_months",
+          "old": 24,
+          "new": null
+        },
+        {
+          "field": "notice_days",
+          "old": 60,
+          "new": null
+        },
+        {
+          "field": "notice_basis",
+          "old": "calendar",
+          "new": null
+        },
+        {
+          "field": "status",
+          "old": "active",
+          "new": "terminating"
+        },
+        {
+          "field": "current_term_end",
+          "old": "2027-01-31",
+          "new": "2026-12-31"
+        },
+        {
+          "field": "notice_deadline",
+          "old": "2026-12-02",
+          "new": null
+        }
+      ],
+      "because": [
+        {
+          "file": "CTR-12_amendment_1.txt",
+          "field": "term_type",
+          "value": "terminating",
+          "quote": "The Agreement ends on December 31, 2026 (the last day of service). No renewal shall occur and no further notice is required."
+        },
+        {
+          "file": "CTR-12_amendment_1.txt",
+          "field": "end_date",
+          "value": "2026-12-31",
+          "quote": "The Agreement ends on December 31, 2026 (the last day of service). No renewal shall occur and no further notice is required."
+        }
+      ]
+    },
+    "CTR-16": {
+      "fields": [
+        {
+          "field": "notice_basis",
+          "old": "calendar",
+          "new": "business"
+        },
+        {
+          "field": "notice_deadline",
+          "old": "2026-12-17",
+          "new": "2026-11-30"
+        }
+      ],
+      "because": [
+        {
+          "file": "CTR-16_amendment_1.txt",
+          "field": "notice_days",
+          "value": 45,
+          "quote": "the notice period is replaced by forty-five (45) business days"
+        },
+        {
+          "file": "CTR-16_amendment_1.txt",
+          "field": "notice_basis",
+          "value": "business",
+          "quote": "the notice period is replaced by forty-five (45) business days"
+        }
+      ]
+    }
+  }
+}

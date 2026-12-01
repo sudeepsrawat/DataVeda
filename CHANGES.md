@@ -42,3 +42,36 @@ Requirement / assumption changes during the round: what changed, what I did, wha
   over a guess, and each is a one-click correction on the page.
 - **Not done:** picking the best of the three runs. The committed predictions come from the latest run with the
   committed prompt and code, so they are reproducible.
+
+## 13:30 — Rhea: two late amendments, "show what changed and why", email reminders
+
+### 1. Two amendments (CTR-12, CTR-16) — DONE
+- Added to `data/contracts/` as received. Ran the real model on **only the two new files**
+  (`run_pipeline.py --provider ollama --new-only`); the other 20 extractions are reused unchanged, so nothing that
+  was already right can drift. `outputs/predictions.jsonl` re-committed; still 44/44 on labels.csv.
+- **CTR-12 Kairos:** ended early by mutual consent → `terminating`, auto-renew false, last day 2026-12-31, no notice
+  deadline. (It was the "due tomorrow" item — Rhea no longer needs to act.)
+- **CTR-16 Yatra:** notice became 45 **business** days → deadline moved **2026-12-17 → 2026-11-30, i.e. missed
+  yesterday.** Checked by hand (term ends Sun 31 Jan 2027; 21 weekdays in Jan + 24 back through Dec → Mon 30 Nov).
+  Flagged to Rhea directly in the reply rather than left for her to spot — the amendment was signed 20 Nov, so the
+  window was already only 10 days when it was signed.
+
+### 2. "Show me that it changed and why" — DONE
+- Each run diffs against the previous predictions and writes `outputs/changes.json`: every changed field
+  (old → new) and the *new document + exact quote* that caused it. The page shows a "Changed in the last update" box
+  on those rows with a link to the highlighted line. If a value changes with no new document, it says so
+  (re-extraction / code change) instead of inventing a reason.
+- **Not done:** a full history across many runs (only last-vs-previous). Enough for "what changed this week".
+
+### 3. "Email me 30 days before every notice deadline" — NOT built as email; calendar feed instead
+- **Why not email today:** it needs an SMTP/mail-provider account and credentials, a scheduler that runs daily on a
+  server that's always on, Rhea's address in the system, and bounce/failure handling — none of which can be built
+  *and verified* in the time left, and a reminder that silently fails is worse than none (that is how the original
+  90-day window was missed).
+- **What I did instead:** `/calendar.ics` (link on the page). Subscribing in Outlook/Google Calendar gives each
+  **confirmed** deadline as an all-day event with a reminder 30 days before — no server, no credentials, works today.
+  *Please check* items are deliberately excluded so an unconfirmed date is never pushed to her as fact.
+- **Note for Rhea:** CTR-17, CTR-15, CTR-10 and now CTR-16 are already past deadline, so a 30-day reminder can't help
+  those; they need a decision now (negotiate an exit / plan for the renewal).
+- **Next step if she wants real email:** a daily job calling the same `build_radar()` and sending via her company
+  mail provider; ~half a day including testing. Asked her which mailbox/provider to use.

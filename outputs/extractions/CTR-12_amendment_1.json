@@ -1,0 +1,39 @@
+{
+  "file": "CTR-12_amendment_1.txt",
+  "model": "ollama/qwen2.5:7b",
+  "extracted_at": "2026-12-01T08:01:02+00:00",
+  "raw": {
+    "doc_type": "amendment",
+    "vendor": {
+      "value": "Kairos POS Systems",
+      "quote": "Kairos POS Systems"
+    },
+    "amends_agreement_dated": {
+      "value": "FEBRUARY 1, 2025",
+      "quote": "AGREEMENT DATED FEBRUARY 1, 2025"
+    },
+    "effective_date": {
+      "value": "2026-11-28",
+      "quote": "Effective November 28, 2026"
+    },
+    "initial_term_months": null,
+    "term_type": {
+      "value": "terminating",
+      "quote": "The Agreement ends on December 31, 2026 (the last day of service). No renewal shall occur and no further notice is required."
+    },
+    "renewal_term_months": null,
+    "notice_days": null,
+    "notice_basis": null,
+    "fee_amount": null,
+    "fee_currency": null,
+    "fee_period": null,
+    "end_date": {
+      "value": "2026-12-31",
+      "quote": "The Agreement ends on December 31, 2026 (the last day of service). No renewal shall occur and no further notice is required."
+    },
+    "warnings": [
+      "The amendment does not specify any changes to the fee or renewal terms, only the end date of the agreement."
+    ]
+  },
+  "error": null
+}

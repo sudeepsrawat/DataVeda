@@ -220,3 +220,14 @@ def test_wordy_date_normalised():
     raw, _ = normalize_raw({"doc_type": "amendment", "amends_agreement_dated":
                             {"value": "March 1, 2024", "quote": "AGREEMENT DATED MARCH 1, 2024"}}, "")
     assert raw["amends_agreement_dated"]["value"] == "2024-03-01"
+
+
+def test_change_log_names_the_new_document_and_quote(tmp_path):
+    from radar.pipeline import diff_runs
+    folder = _one_contract(tmp_path, {"CTR-17_spice.txt": "", "CTR-17_amendment_1.txt": ""})
+    rows = build_radar(FakeExtractor({"CTR-17_spice.txt": SPICE, "CTR-17_amendment_1.txt": SPICE_AM}),
+                       folder=folder, corrections={})
+    old = {"CTR-17": dict(rows[0]["prediction"], notice_days=30, notice_deadline="2026-11-03")}
+    ch = diff_runs(old, rows, prev_files={"CTR-17_spice.txt"})["CTR-17"]
+    assert {"field": "notice_deadline", "old": "2026-11-03", "new": "2026-09-04"} in ch["fields"]
+    assert any(b["file"] == "CTR-17_amendment_1.txt" and "ninety (90)" in b["quote"] for b in ch["because"])

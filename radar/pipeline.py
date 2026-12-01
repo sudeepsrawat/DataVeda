@@ -37,8 +37,13 @@ def group_files(folder: Path = CONTRACTS) -> dict[str, dict]:
     return groups
 
 
-def extract_file(extractor: Extractor, path: Path, save: bool) -> dict:
-    """Returns {"raw": model json | None, "error": str | None}."""
+def extract_file(extractor: Extractor, path: Path, save: bool, reuse: bool = False) -> dict:
+    """Returns {"raw": model json | None, "error": str | None}.
+    reuse=True: keep an existing saved extraction (only new documents go to the model)."""
+    cached = EXTRACTIONS / f"{path.stem}.json"
+    if reuse and cached.exists():
+        rec = json.loads(cached.read_text(encoding="utf-8"))
+        return {"raw": rec["raw"], "error": rec["error"]}
     text = path.read_text(encoding="utf-8")
     try:
         raw = extractor.extract(path.name, text)
@@ -267,7 +272,7 @@ def compute(cid: str, merged: dict, today: date = dates.TODAY) -> dict:
 
 
 def build_radar(extractor: Extractor | None = None, save: bool = False, folder: Path = CONTRACTS,
-                corrections: dict | None = None, today: date = dates.TODAY) -> list[dict]:
+                corrections: dict | None = None, today: date = dates.TODAY, reuse: bool = False) -> list[dict]:
     """extractor=None -> read saved extractions (replay)."""
     from .llm import ReplayExtractor
     extractor = extractor or ReplayExtractor(EXTRACTIONS)
@@ -278,14 +283,43 @@ def build_radar(extractor: Extractor | None = None, save: bool = False, folder: 
             rows.append({"prediction": {"contract_id": cid, "needs_review": True},
                          "review_reasons": ["amendment found but no base contract"], "fields": {}, "warnings": []})
             continue
-        base = verify_file(g["base"], extract_file(extractor, g["base"], save))
-        ams = [verify_file(p, extract_file(extractor, p, save)) for p in g["amendments"]]
+        base = verify_file(g["base"], extract_file(extractor, g["base"], save, reuse))
+        ams = [verify_file(p, extract_file(extractor, p, save, reuse)) for p in g["amendments"]]
         merged = merge(cid, base, ams, corrections)
         merged["problems"] += g.get("problems", [])
         row = compute(cid, merged, today)
         row["files"] = [g["base"].name] + [p.name for p in g["amendments"]]
         rows.append(row)
     return rows
+
+
+CHANGES_FILE = ROOT / "outputs" / "changes.json"
+
+
+def diff_runs(old_preds: dict[str, dict], rows: list[dict], prev_files: set[str]) -> dict:
+    """What changed since the previous run, and which new document caused it (with its quote)."""
+    out = {}
+    for r in rows:
+        p = r["prediction"]
+        cid = p["contract_id"]
+        old = old_preds.get(cid)
+        new_files = [f for f in r.get("files", []) if f not in prev_files]
+        if old is None:
+            out[cid] = {"fields": [], "new_contract": True, "because": [{"file": f} for f in new_files]}
+            continue
+        changed = [{"field": k, "old": old.get(k), "new": v} for k, v in p.items()
+                   if k != "contract_id" and old.get(k) != v]
+        if not changed:
+            continue
+        because = [{"file": rec["file"], "field": f, "value": rec["value"], "quote": rec.get("quote")}
+                   for f, rec in r["fields"].items()
+                   if rec.get("file") in new_files and rec["status"] in ("verified", "human", "needs_review")
+                   and rec.get("value") is not None]
+        if not because and new_files:
+            because = [{"file": f} for f in new_files]
+        out[cid] = {"fields": changed, "because": because or [{"file": None, "note": "no new document: "
+                                                              "change came from re-extraction or a code change"}]}
+    return out
 
 
 def sort_key(row: dict):

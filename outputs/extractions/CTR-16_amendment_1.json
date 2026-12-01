@@ -1,0 +1,56 @@
+{
+  "file": "CTR-16_amendment_1.txt",
+  "model": "ollama/qwen2.5:7b",
+  "extracted_at": "2026-12-01T08:01:08+00:00",
+  "raw": {
+    "doc_type": "amendment",
+    "vendor": {
+      "value": "Yatra Corporate Travel Desk",
+      "quote": "Yatra Corporate Travel Desk"
+    },
+    "amends_agreement_dated": {
+      "value": "FEBRUARY 1, 2025",
+      "quote": "AGREEMENT DATED FEBRUARY 1, 2025"
+    },
+    "effective_date": {
+      "value": "2026-11-20",
+      "quote": "Effective November 20, 2026"
+    },
+    "term_type": {
+      "value": null,
+      "quote": null
+    },
+    "renewal_term_months": {
+      "value": null,
+      "quote": null
+    },
+    "notice_days": {
+      "value": 45,
+      "quote": "the notice period is replaced by forty-five (45) business days"
+    },
+    "notice_basis": {
+      "value": "business",
+      "quote": "the notice period is replaced by forty-five (45) business days"
+    },
+    "fee_amount": {
+      "value": null,
+      "quote": null
+    },
+    "fee_currency": {
+      "value": null,
+      "quote": null
+    },
+    "fee_period": {
+      "value": null,
+      "quote": null
+    },
+    "end_date": {
+      "value": null,
+      "quote": null
+    },
+    "warnings": [
+      "Term type, renewal term months, fee amount, fee currency, and fee period are not specified in this amendment."
+    ]
+  },
+  "error": null
+}

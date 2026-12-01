@@ -1,9 +1,36 @@
 {
   "model": "ollama/qwen2.5:7b",
   "provider": "ollama",
-  "run_at": "2026-12-01T07:46:00+00:00",
+  "run_at": "2026-12-01T08:01:08+00:00",
   "today_rule": "2026-12-01",
   "human_corrections_applied": true,
   "contracts": 18,
-  "needs_review": 3
+  "needs_review": 3,
+  "files": [
+    "CTR-01_vista.txt",
+    "CTR-02_hotelogix.txt",
+    "CTR-03_aquapure.txt",
+    "CTR-04_safeguard.txt",
+    "CTR-05_greenloop.txt",
+    "CTR-06_otis.txt",
+    "CTR-07_sonic.txt",
+    "CTR-08_cloudkitchen.txt",
+    "CTR-09_pinnacle.txt",
+    "CTR-10_amendment_1.txt",
+    "CTR-10_channelbridge.txt",
+    "CTR-11_freshmint.txt",
+    "CTR-12_amendment_1.txt",
+    "CTR-12_kairos.txt",
+    "CTR-13_linenwala.txt",
+    "CTR-14_keystone.txt",
+    "CTR-15_brightline.txt",
+    "CTR-16_amendment_1.txt",
+    "CTR-16_yatra.txt",
+    "CTR-17_amendment_1.txt",
+    "CTR-17_spice.txt",
+    "CTR-18_coolair.txt"
+  ],
+  "extraction_models": [
+    "ollama/qwen2.5:7b"
+  ]
 }
