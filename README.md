@@ -7,9 +7,10 @@ never a guessed date.
 ## Run it
 
 ```sh
-./run.sh            # installs requirements, serves http://127.0.0.1:8000
+./run.sh            # creates .venv on first run, installs requirements, serves http://127.0.0.1:8000
 ```
-(Windows without a POSIX shell: `pip install -r requirements.txt` then `python -m uvicorn radar.app:app`.)
+Everything runs inside `.venv`. Commands below assume it is active:
+`source .venv/bin/activate` (Mac/Linux) or `.venv\Scriptsctivate` (Windows).
 
 No API key is needed: the page reads the extractions saved by the last real model run (`outputs/extractions/`).
 
