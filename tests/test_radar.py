@@ -231,3 +231,29 @@ def test_change_log_names_the_new_document_and_quote(tmp_path):
     ch = diff_runs(old, rows, prev_files={"CTR-17_spice.txt"})["CTR-17"]
     assert {"field": "notice_deadline", "old": "2026-11-03", "new": "2026-09-04"} in ch["fields"]
     assert any(b["file"] == "CTR-17_amendment_1.txt" and "ninety (90)" in b["quote"] for b in ch["because"])
+
+
+def test_unlinkable_amendment_withholds_dates(tmp_path):
+    folder = _one_contract(tmp_path, {"CTR-17_spice.txt": "", "CTR-17_amendment_1.txt": ""})
+    am = dict(SPICE_AM, amends_agreement_dated=F("2022-05-05", "AGREEMENT DATED DECEMBER 4, 2023"))
+    [row] = build_radar(FakeExtractor({"CTR-17_spice.txt": SPICE, "CTR-17_amendment_1.txt": am}),
+                        folder=folder, corrections={})
+    p = row["prediction"]
+    assert p["needs_review"] and p["notice_deadline"] is None and p["current_term_end"] is None
+    assert row["fields"]["notice_days"]["file"] == "CTR-17_spice.txt"  # amendment not applied
+    assert any("not applied" in x for x in row["review_reasons"])
+
+
+def test_failed_amendment_extraction_never_shows_stale_date(tmp_path):
+    # before the fix this showed 2026-11-03 (original 30-day terms) instead of the real 2026-09-04
+    folder = _one_contract(tmp_path, {"CTR-17_spice.txt": "", "CTR-17_amendment_1.txt": ""})
+
+    class AmendmentDown(FakeExtractor):
+        def extract(self, filename, text):
+            if "amendment" in filename:
+                raise TimeoutError("model down")
+            return SPICE
+
+    [row] = build_radar(AmendmentDown({}), folder=folder, corrections={})
+    p = row["prediction"]
+    assert p["needs_review"] and p["notice_deadline"] is None and p["notice_days"] is None

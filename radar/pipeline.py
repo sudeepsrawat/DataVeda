@@ -167,17 +167,22 @@ def merge(cid: str, base: dict, amendments: list[dict], corrections: dict) -> di
     if base["error"]:
         problems.append(f"extraction failed for {base['file']}: {base['error']}")
 
+    unresolved: list[str] = []  # amendments we could not read or link: terms in force are unknown
     for am in amendments:
         warnings += am["warnings"]
         if am["error"]:
-            problems.append(f"extraction failed for amendment {am['file']}: {am['error']}")
+            unresolved.append(am["file"])
+            problems.append(f"extraction failed for amendment {am['file']}: {am['error']} — terms in force "
+                            f"unknown, dates withheld")
             continue
         # check the amendment really points at this contract
         target = am["fields"].get("amends_agreement_dated", {})
         eff = fields.get("effective_date", {})
         if target.get("status") != "verified" or target.get("value") != eff.get("value"):
+            unresolved.append(am["file"])
             problems.append(f"{am['file']} says it amends the agreement dated {target.get('value')}, "
-                            f"but {base['file']} is effective {eff.get('value')}")
+                            f"but {base['file']} is effective {eff.get('value')} — not applied, dates withheld")
+            continue  # don't apply terms from a document we can't tie to this contract
         for f, rec in am["fields"].items():
             if f in AMENDMENT_SELF_FIELDS or f == "amends_agreement_dated" or rec["status"] == "missing":
                 continue
@@ -190,7 +195,7 @@ def merge(cid: str, base: dict, amendments: list[dict], corrections: dict) -> di
             continue
         fields[f] = {**fields[f], "value": c["value"], "status": "human",
                      "reason": c.get("note"), "corrected_by": c.get("by"), "corrected_at": c.get("at")}
-    return {"fields": fields, "problems": problems, "warnings": warnings}
+    return {"fields": fields, "problems": problems, "warnings": warnings, "unresolved_amendments": unresolved}
 
 
 def _ok(fields, *names) -> bool:
@@ -267,6 +272,13 @@ def compute(cid: str, merged: dict, today: date = dates.TODAY) -> dict:
             review.append("notice deadline could not be confirmed")
 
     # needs review only if something still unresolved (human corrections clear their field)
+    # An amendment we couldn't read or link may change any term (notice, renewal, fee, even end the
+    # contract), so nothing it could affect is shown: a stale date next to a badge is still a wrong date.
+    if merged.get("unresolved_amendments"):
+        for k in ("auto_renew", "renewal_term_months", "notice_days", "notice_basis", "annual_fee_inr",
+                  "status", "current_term_end", "notice_deadline"):
+            out[k] = None
+
     out["needs_review"] = bool(review)
     return {"prediction": out, "review_reasons": review, "fields": F, "warnings": merged["warnings"]}
 
