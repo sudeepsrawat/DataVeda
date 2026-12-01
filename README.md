@@ -10,7 +10,7 @@ never a guessed date.
 ./run.sh            # creates .venv on first run, installs requirements, serves http://127.0.0.1:8000
 ```
 Everything runs inside `.venv`. Commands below assume it is active:
-`source .venv/bin/activate` (Mac/Linux) or `.venv\Scriptsctivate` (Windows).
+`source .venv/bin/activate` (Mac/Linux) or `.venv\Scripts\activate` (Windows).
 
 No API key is needed: the page reads the extractions saved by the last real model run (`outputs/extractions/`).
 
