@@ -25,8 +25,9 @@ def main():
     load_dotenv()
     ap = argparse.ArgumentParser()
     ap.add_argument("--provider", default=os.environ.get("LLM_PROVIDER", "replay"))
-    ap.add_argument("--no-corrections", action="store_true",
-                    help="score the pipeline alone, without human corrections")
+    ap.add_argument("--with-corrections", action="store_true",
+                    help="apply data/corrections.json (default: pipeline alone, so the scored file is the model+code)")
+    ap.add_argument("--no-corrections", action="store_true", help="(default; kept for compatibility)")
     ap.add_argument("--new-only", action="store_true",
                     help="send only documents without a saved extraction to the model; reuse the rest")
     a = ap.parse_args()
@@ -48,7 +49,7 @@ def main():
 
     ex = get_extractor(a.provider, pipeline.EXTRACTIONS)
     rows = pipeline.build_radar(ex, save=(a.provider != "replay"), reuse=a.new_only,
-                                corrections={} if a.no_corrections else None)
+                                corrections=None if a.with_corrections else {})
     changes = pipeline.diff_runs(old_preds, rows, prev_files)
     if changes or not pipeline.CHANGES_FILE.exists():
         pipeline.CHANGES_FILE.write_text(json.dumps({
@@ -70,7 +71,7 @@ def main():
     meta = {"model": model, "provider": a.provider,
             "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "today_rule": pipeline.dates.TODAY.isoformat(),
-            "human_corrections_applied": not a.no_corrections,
+            "human_corrections_applied": a.with_corrections,
             "contracts": len(rows), "needs_review": sum(r["prediction"]["needs_review"] for r in rows),
             "files": sorted(f for r in rows for f in r.get("files", [])),
             "extraction_models": sorted({json.loads(p.read_text(encoding="utf-8"))["model"]
