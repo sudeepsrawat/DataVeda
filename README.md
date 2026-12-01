@@ -9,6 +9,7 @@ never a guessed date.
 ```sh
 ./run.sh            # creates .venv on first run, installs requirements, serves http://127.0.0.1:8000
 ```
+**Windows PowerShell / cmd:** `.un.cmd` (PowerShell doesn't execute `.sh`; Git Bash can use `./run.sh`).
 Everything runs inside `.venv`. Commands below assume it is active:
 `source .venv/bin/activate` (Mac/Linux) or `.venv\Scripts\activate` (Windows).
 
