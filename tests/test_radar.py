@@ -195,3 +195,28 @@ def test_missing_basis_and_amendment_date_read_by_code():
         "error": None})
     assert c["fields"]["notice_basis"]["value"] == "business"
     assert c["fields"]["notice_basis"]["status"] == "verified"
+
+
+def test_replay_of_committed_real_run_end_to_end():
+    """Runs the whole pipeline over the committed real-model output (offline)."""
+    from radar.pipeline import EXTRACTIONS
+    if not any(EXTRACTIONS.glob("*.json")):
+        return
+    rows = build_radar(corrections={})
+    assert len(rows) == 18
+    by = {r["prediction"]["contract_id"]: r["prediction"] for r in rows}
+    # never a confident date on the contradictory or the poisoned contract
+    assert by["CTR-14"]["needs_review"] and by["CTR-14"]["notice_deadline"] is None
+    assert not (by["CTR-13"]["auto_renew"] is False and not by["CTR-13"]["needs_review"])
+    for r in rows:  # anything shown as a deadline must be fully verified
+        p = r["prediction"]
+        if p.get("notice_deadline") and not p["needs_review"]:
+            assert all(r["fields"][f]["status"] in ("verified", "human") for f in
+                       ("effective_date", "initial_term_months", "renewal_term_months", "notice_days"))
+
+
+def test_wordy_date_normalised():
+    from radar.pipeline import normalize_raw
+    raw, _ = normalize_raw({"doc_type": "amendment", "amends_agreement_dated":
+                            {"value": "March 1, 2024", "quote": "AGREEMENT DATED MARCH 1, 2024"}}, "")
+    assert raw["amends_agreement_dated"]["value"] == "2024-03-01"

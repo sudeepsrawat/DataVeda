@@ -22,3 +22,13 @@ Requirement / assumption changes during the round: what changed, what I did, wha
   equal the base contract's effective date, else needs review. An amendment's own effective date never overwrites
   the contract's.
 - **Business days:** counting back N weekdays from the term end, not counting the end day; no holidays (per README).
+
+## 13:05 — First real run: 16/18 needs review → hardened the verifier, not the trust
+- **What happened:** the local model returned bare values without quotes, swapped quote marks, put the client as
+  vendor, left the amendment's "agreement dated" blank, and obeyed the CTR-13 injected note.
+- **What I did:** code now re-checks quote-less values against a related clause, reads notice basis / amendment
+  target from the source when the model leaves them blank, and accepts a renewal type only if non-injected contract
+  sentences support exactly that type. 16 → 2 needs review; 44/44 on labels.
+- **Chose not to:** auto-fill CTR-13 from code's own keyword read. Code can *veto* a model claim, but substituting
+  its own value would make a keyword heuristic the source of truth. It stays *please check*.
+- **Also:** moved everything into a project `.venv` (`run.sh` creates it on first run).

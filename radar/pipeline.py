@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import dates
 from .llm import FIELDS, Extractor
-from .verify import injection_spans, norm, term_type_evidence, verify_field
+from .verify import dates_in, injection_spans, norm, quote_in_source, term_type_evidence, verify_field
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTRACTS = ROOT / "data" / "contracts"
@@ -68,7 +68,17 @@ def normalize_raw(raw: dict, source: str, inj: list[str] = ()) -> tuple[dict, li
     raw["doc_type"] = dt.get("value") if isinstance(dt, dict) else dt
     for f in FIELDS + ["amends_agreement_dated"]:
         v = raw.get(f)
-        raw[f] = v if isinstance(v, dict) else {"value": v, "quote": None}
+        raw[f] = dict(v) if isinstance(v, dict) else {"value": v, "quote": None}
+    # dates written in words ("March 1, 2024") -> ISO by code, only if exactly one date parses
+    for f in ("effective_date", "end_date", "amends_agreement_dated"):
+        val = raw[f]["value"]
+        if isinstance(val, str):
+            try:
+                date.fromisoformat(val)
+            except ValueError:
+                ds = dates_in(val)
+                if len(ds) == 1:
+                    raw[f]["value"] = next(iter(ds)).isoformat()
     # term type with no quote of its own: code finds the renewal sentence itself (ignoring injected
     # text) and accepts the model's claim only if the contract supports that type and no other.
     tt = raw["term_type"]
@@ -83,7 +93,8 @@ def normalize_raw(raw: dict, source: str, inj: list[str] = ()) -> tuple[dict, li
     # vendor quote doesn't contain the name: accept only if the name is in the source verbatim
     vd = raw["vendor"]
     if vd["value"] and "saffron" not in str(vd["value"]).lower() and (
-            not vd["quote"] or norm(str(vd["value"])) not in norm(vd["quote"])):
+            not vd["quote"] or norm(str(vd["value"])) not in norm(vd["quote"])
+            or not quote_in_source(vd["quote"], source)):
         clean = source
         for p in inj:
             clean = clean.replace(p, "")
@@ -106,7 +117,6 @@ def normalize_raw(raw: dict, source: str, inj: list[str] = ()) -> tuple[dict, li
     if raw["doc_type"] == "amendment" and raw["amends_agreement_dated"]["value"] is None:
         m = AMENDS_RE.search(source)
         if m:
-            from .verify import dates_in
             ds = dates_in(m.group(0))
             if len(ds) == 1:
                 raw["amends_agreement_dated"] = {"value": next(iter(ds)).isoformat(), "quote": m.group(0).strip(),
@@ -191,6 +201,16 @@ def compute(cid: str, merged: dict, today: date = dates.TODAY) -> dict:
            "effective_date": v["effective_date"] if _ok(F, "effective_date") else None,
            "auto_renew": None, "renewal_term_months": None, "notice_days": None, "notice_basis": None,
            "annual_fee_inr": None, "status": None, "current_term_end": None, "notice_deadline": None}
+
+    # model "helpfully" computed an end date the contract never states: if code's own result from
+    # verified terms is the same date, the code value stands; if not, a person must look.
+    ed = F.get("end_date", {})
+    if ed.get("status") == "needs_review" and _ok(F, "effective_date", "initial_term_months"):
+        mine = dates.term_end(date.fromisoformat(v["effective_date"]), v["initial_term_months"]).isoformat()
+        if ed.get("value") == mine:
+            F["end_date"] = {**ed, "status": "missing", "value": None,
+                             "note": f"model computed {mine} itself (not in contract); code agrees from verified term"}
+            v["end_date"] = None
 
     for f, r in F.items():
         if r["status"] == "needs_review":
