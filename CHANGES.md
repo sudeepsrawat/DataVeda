@@ -75,3 +75,11 @@ Requirement / assumption changes during the round: what changed, what I did, wha
   those; they need a decision now (negotiate an exit / plan for the renewal).
 - **Next step if she wants real email:** a daily job calling the same `build_radar()` and sending via her company
   mail provider; ~half a day including testing. Asked her which mailbox/provider to use.
+
+## 13:50 — First human correction (CTR-01), kept out of the scored file
+- Corrected CTR-01's end date on the page (2026-05-31: 1 Jun 2024 + 24 months − 1 day). The radar recomputed to
+  `expired`, needs review cleared; the model's original output is untouched in `outputs/extractions/`.
+- `data/corrections.json` is committed so the page shows a real correction (with who/why/when and undo).
+- `outputs/predictions.jsonl` is regenerated with `--no-corrections`: the scored file is the **pipeline alone**,
+  so CTR-01 stays *please check* there (meta: `human_corrections_applied: false`). Mixing a person's answers into
+  the model's score would overstate what the system does by itself.
