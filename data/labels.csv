@@ -1,0 +1,5 @@
+contract_id,vendor,effective_date,auto_renew,renewal_term_months,notice_days,notice_basis,annual_fee_inr,status,current_term_end,notice_deadline,needs_review
+CTR-02,Hotelogix Cloud PMS,2025-10-01,true,24,30,calendar,720000,active,2027-09-30,2027-08-31,false
+CTR-07,Sonic Wi-Fi Networks,2021-10-01,true,24,45,calendar,360000,active,2028-09-30,2028-08-16,false
+CTR-11,FreshMint Amenities,2023-11-01,true,12,30,calendar,480000,active,2027-10-31,2027-10-01,false
+CTR-15,Brightline Pest Control,2022-01-04,true,12,60,calendar,720000,active,2027-01-03,2026-11-04,false

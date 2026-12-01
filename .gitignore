@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 .venv/
 data/*.pdf
+data/Project_Renewal_Radar_data_pack/

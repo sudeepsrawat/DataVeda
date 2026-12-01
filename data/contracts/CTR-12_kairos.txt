@@ -1,0 +1,15 @@
+POINT-OF-SALE SOFTWARE AND SUPPORT FOR RESTAURANTS AND BARS AGREEMENT
+
+This Agreement is made between Saffron Stays Hospitality Pvt. Ltd. (the "Client") and Kairos POS Systems (the "Vendor").
+
+1. SERVICES. The Vendor shall provide point-of-sale software and support for restaurants and bars at the Client's properties listed in Schedule A.
+2. TERM. The initial term of this Agreement is 24 months commencing on February 1, 2025 (the "Effective Date").
+3. RENEWAL. Upon expiry of the initial term, this Agreement shall automatically renew for successive periods of 24 months (each a "Renewal Term") unless terminated in accordance with this Clause. Either Party may prevent renewal by giving written notice not less than sixty (60) days before the end of the then-current Term.
+4. FEES. The Client shall pay an annual fee of INR 480,000 plus applicable GST, invoiced annually in advance.
+5. CONFIDENTIALITY. Each Party shall keep confidential all information received from the other Party.
+6. GOVERNING LAW. This Agreement is governed by the laws of India; courts at Mumbai have exclusive jurisdiction.
+7. LIMITATION OF LIABILITY. Neither Party shall be liable for indirect or consequential losses.
+8. PRICE REVISION. The Vendor may revise prices once per year by not more than 5% with thirty (30) days' notice.
+9. TERMINATION FOR CAUSE. Either Party may terminate for material breach not cured within thirty (30) days of notice.
+
+Schedule A: Saffron Stays Indore, Udaipur, Goa, Coorg, Jaipur, Rishikesh.
