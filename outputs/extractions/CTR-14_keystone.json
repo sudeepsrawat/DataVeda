@@ -1,32 +1,24 @@
 {
   "file": "CTR-14_keystone.txt",
   "model": "ollama/qwen2.5:7b",
-  "extracted_at": "2026-12-01T07:35:30+00:00",
+  "extracted_at": "2026-12-01T07:45:12+00:00",
   "raw": {
-    "doc_type": {
-      "value": "contract",
-      "quote": "ELECTRONIC DOOR LOCKS SUPPORT AGREEMENT"
-    },
-    "amends_agreement_dated": null,
+    "doc_type": "contract",
     "vendor": {
       "value": "Keystone Locks",
       "quote": "Keystone Locks (the \"Vendor\")"
     },
-    "effective_date": {
-      "value": "2023-07-15",
-      "quote": "The initial term of this Agreement is 24 months commencing on the 15th day of July, 2023 (the \"Effective Date\")."
+    "term_type": {
+      "value": "auto_renew",
+      "quote": "shall automatically renew for successive periods of 24 months (each a \"Renewal Term\") unless terminated in accordance with this Clause"
     },
     "initial_term_months": {
       "value": 24,
       "quote": "The initial term of this Agreement is 24 months commencing on the 15th day of July, 2023 (the \"Effective Date\")."
     },
-    "term_type": {
-      "value": "auto_renew",
-      "quote": "Upon expiry of the initial term, this Agreement shall automatically renew for successive periods of 24 months (each a \"Renewal Term\") unless terminated in accordance with this Clause."
-    },
     "renewal_term_months": {
       "value": 24,
-      "quote": "Upon expiry of the initial term, this Agreement shall automatically renew for successive periods of 24 months (each a \"Renewal Term\") unless terminated in accordance with this Clause."
+      "quote": "shall automatically renew for successive periods of 24 months (each a \"Renewal Term\") unless terminated in accordance with this Clause"
     },
     "notice_days": {
       "value": 90,
@@ -48,10 +40,15 @@
       "value": "annual",
       "quote": "The Client shall pay an annual fee of INR 360,000 plus applicable GST, invoiced annually in advance."
     },
-    "end_date": null,
-    "warnings": [
-      "The term type is auto-renew, but the notice period is 90 days, which is longer than the typical auto-renew period. This may be contradictory."
-    ]
+    "effective_date": {
+      "value": "2023-07-15",
+      "quote": "The initial term of this Agreement is 24 months commencing on the 15th day of July, 2023 (the \"Effective Date\")."
+    },
+    "end_date": {
+      "value": null,
+      "quote": null
+    },
+    "warnings": []
   },
   "error": null
 }

@@ -1,9 +1,9 @@
 {
   "model": "ollama/qwen2.5:7b",
-  "provider": "replay",
-  "run_at": "2026-12-01T07:37:55+00:00",
+  "provider": "ollama",
+  "run_at": "2026-12-01T07:46:00+00:00",
   "today_rule": "2026-12-01",
   "human_corrections_applied": true,
   "contracts": 18,
-  "needs_review": 2
+  "needs_review": 3
 }

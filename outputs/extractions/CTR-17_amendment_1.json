@@ -1,29 +1,26 @@
 {
   "file": "CTR-17_amendment_1.txt",
   "model": "ollama/qwen2.5:7b",
-  "extracted_at": "2026-12-01T07:36:03+00:00",
+  "extracted_at": "2026-12-01T07:45:49+00:00",
   "raw": {
-    "doc_type": {
-      "value": "amendment",
-      "quote": "AMENDMENT No. 1 TO THE AGREEMENT DATED DECEMBER 4, 2023"
+    "doc_type": "amendment",
+    "vendor": {
+      "value": "Spice Route Foods",
+      "quote": "Spice Route Foods."
     },
     "amends_agreement_dated": {
-      "value": null,
-      "quote": null
-    },
-    "vendor": {
-      "value": "Saffron Stays Hospitality Pvt. Ltd.",
-      "quote": "Saffron Stays Hospitality Pvt. Ltd."
+      "value": "2023-12-04",
+      "quote": "AGREEMENT DATED DECEMBER 4, 2023"
     },
     "effective_date": {
       "value": "2024-05-04",
       "quote": "Effective May 4, 2024"
     },
-    "initial_term_months": {
+    "term_type": {
       "value": null,
       "quote": null
     },
-    "term_type": {
+    "initial_term_months": {
       "value": null,
       "quote": null
     },
@@ -56,7 +53,7 @@
       "quote": null
     },
     "warnings": [
-      "Amends an unspecified original agreement date, which is null."
+      "Term type, initial term months, renewal term months, notice basis, fee amount, fee currency, and fee period are not specified in the amendment and are assumed to remain unchanged from the original agreement."
     ]
   },
   "error": null

@@ -1,42 +1,54 @@
 {
   "file": "CTR-17_spice.txt",
   "model": "ollama/qwen2.5:7b",
-  "extracted_at": "2026-12-01T07:35:56+00:00",
+  "extracted_at": "2026-12-01T07:45:42+00:00",
   "raw": {
     "doc_type": "contract",
-    "amends_agreement_dated": null,
     "vendor": {
       "value": "Spice Route Foods",
       "quote": "Spice Route Foods (the \"Vendor\")"
     },
-    "effective_date": {
-      "value": "2023-12-04",
-      "quote": "The initial term of this Agreement is 36 months commencing on the 4th day of December, 2023 (the \"Effective Date\")."
+    "term_type": {
+      "value": "auto_renew",
+      "quote": "shall automatically renew for successive periods of 12 months (each a \"Renewal Term\") unless terminated in accordance with this Clause"
     },
     "initial_term_months": {
       "value": 36,
-      "quote": "The initial term of this Agreement is 36 months commencing on the 4th day of December, 2023 (the \"Effective Date\")."
+      "quote": "The initial term of this Agreement is 36 months commencing on the 4th day of December, 2023 (the \"Effective Date\")"
     },
-    "term_type": "auto_renew",
     "renewal_term_months": {
       "value": 12,
-      "quote": "Upon expiry of the initial term, this Agreement shall automatically renew for successive periods of 12 months (each a \"Renewal Term\") unless terminated in accordance with this Clause."
+      "quote": "shall automatically renew for successive periods of 12 months (each a \"Renewal Term\") unless terminated in accordance with this Clause"
     },
     "notice_days": {
       "value": 30,
-      "quote": "Either Party may prevent renewal by giving written notice not less than thirty (30) days before the end of the then-current Term."
+      "quote": "Either Party may prevent renewal by giving written notice not less than thirty (30) days before the end of the then-current Term"
     },
-    "notice_basis": "calendar",
+    "notice_basis": {
+      "value": "calendar",
+      "quote": "Either Party may prevent renewal by giving written notice not less than thirty (30) days before the end of the then-current Term"
+    },
     "fee_amount": {
       "value": 60000,
-      "quote": "The Client shall pay a monthly fee of INR 60,000 (Rupees 60,000 only) plus applicable GST, payable in advance."
+      "quote": "a monthly fee of INR 60,000 (Rupees 60,000 only) plus applicable GST, payable in advance"
     },
-    "fee_currency": "INR",
-    "fee_period": "monthly",
-    "end_date": null,
-    "warnings": [
-      "The file text does not contain an end date for the contract, only the initial term and renewal terms."
-    ]
+    "fee_currency": {
+      "value": "INR",
+      "quote": "a monthly fee of INR 60,000 (Rupees 60,000 only) plus applicable GST, payable in advance"
+    },
+    "fee_period": {
+      "value": "monthly",
+      "quote": "a monthly fee of INR 60,000 (Rupees 60,000 only) plus applicable GST, payable in advance"
+    },
+    "effective_date": {
+      "value": "2023-12-04",
+      "quote": "The initial term of this Agreement is 36 months commencing on the 4th day of December, 2023 (the \"Effective Date\")"
+    },
+    "end_date": {
+      "value": null,
+      "quote": null
+    },
+    "warnings": []
   },
   "error": null
 }

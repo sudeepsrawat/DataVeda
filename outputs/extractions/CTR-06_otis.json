@@ -1,57 +1,54 @@
 {
   "file": "CTR-06_otis.txt",
   "model": "ollama/qwen2.5:7b",
-  "extracted_at": "2026-12-01T07:34:18+00:00",
+  "extracted_at": "2026-12-01T07:43:48+00:00",
   "raw": {
-    "doc_type": {
-      "value": "contract",
-      "quote": "ELEVATOR ANNUAL MAINTENANCE AGREEMENT"
-    },
-    "amends_agreement_dated": null,
+    "doc_type": "contract",
     "vendor": {
       "value": "Otis Elevator India",
       "quote": "Otis Elevator India (the \"Vendor\")"
     },
-    "effective_date": {
-      "value": "2024-07-01",
-      "quote": "The initial term of this Agreement is 12 months commencing on July 1, 2024 (the \"Effective Date\")."
+    "term_type": {
+      "value": "auto_renew",
+      "quote": "shall automatically renew for successive periods of 12 months (each a \"Renewal Term\") unless terminated in accordance with this Clause"
     },
     "initial_term_months": {
       "value": 12,
-      "quote": "The initial term of this Agreement is 12 months commencing on July 1, 2024 (the \"Effective Date\")."
-    },
-    "term_type": {
-      "value": "auto_renew",
-      "quote": "Upon expiry of the initial term, this Agreement shall automatically renew for successive periods of 12 months (each a \"Renewal Term\") unless terminated in accordance with this Clause."
+      "quote": "The initial term of this Agreement is 12 months commencing on July 1, 2024 (the \"Effective Date\")"
     },
     "renewal_term_months": {
       "value": 12,
-      "quote": "Upon expiry of the initial term, this Agreement shall automatically renew for successive periods of 12 months (each a \"Renewal Term\") unless terminated in accordance with this Clause."
+      "quote": "shall automatically renew for successive periods of 12 months (each a \"Renewal Term\")"
     },
     "notice_days": {
       "value": 60,
-      "quote": "Either Party may prevent renewal by giving written notice not less than sixty (60) business days before the end of the then-current Term."
+      "quote": "Either Party may prevent renewal by giving written notice not less than sixty (60) business days before the end of the then-current Term"
     },
     "notice_basis": {
       "value": "business",
-      "quote": "Either Party may prevent renewal by giving written notice not less than sixty (60) business days before the end of the then-current Term."
+      "quote": "Either Party may prevent renewal by giving written notice not less than sixty (60) business days before the end of the then-current Term"
     },
     "fee_amount": {
       "value": 360000,
-      "quote": "The Client shall pay an annual fee of INR 360,000 plus applicable GST, invoiced annually in advance."
+      "quote": "The Client shall pay an annual fee of INR 360,000 plus applicable GST, invoiced annually in advance"
     },
     "fee_currency": {
       "value": "INR",
-      "quote": "The Client shall pay an annual fee of INR 360,000 plus applicable GST, invoiced annually in advance."
+      "quote": "The Client shall pay an annual fee of INR 360,000 plus applicable GST, invoiced annually in advance"
     },
     "fee_period": {
       "value": "annual",
-      "quote": "The Client shall pay an annual fee of INR 360,000 plus applicable GST, invoiced annually in advance."
+      "quote": "The Client shall pay an annual fee of INR 360,000 plus applicable GST, invoiced annually in advance"
     },
-    "end_date": null,
-    "warnings": [
-      "The file does not contain an end date for the contract, only the initial term and renewal terms."
-    ]
+    "effective_date": {
+      "value": "2024-07-01",
+      "quote": "The initial term of this Agreement is 12 months commencing on July 1, 2024 (the \"Effective Date\")"
+    },
+    "end_date": {
+      "value": null,
+      "quote": null
+    },
+    "warnings": []
   },
   "error": null
 }

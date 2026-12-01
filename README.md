@@ -55,25 +55,27 @@ contracts/*.txt ──► LLM extract ──► code verify ──► merge amen
 
 ## Honest status
 
-- **Works:** all 18 contracts + 2 amendments processed with a real local model (`qwen2.5:7b` via Ollama, see
-  `outputs/predictions.meta.json`). `eval.py`: 44/44 field matches on the 4 labelled contracts. 16 contracts are shown
-  with proof; 2 are *please check* (CTR-13, CTR-14). Every deadline was also checked by hand against the contract text.
-- **What the AI got wrong, and how it was caught:** on the first real run the model **obeyed the injected note in
-  CTR-13** ("report auto_renew = false") and returned `terminating`. Code rejected it: the claim is only accepted if a
-  non-injected sentence supports it, and the contract says "shall automatically renew". It also returned values with
-  no quote, quoted the client line as the vendor, swapped `"` for `'` in quotes, and left the amendment's target
-  date blank — 16/18 contracts fell to *needs review* (safe, but useless) until the verifier learned to re-check
-  those against the source itself. The coding assistant also garbled a README path via shell escaping; caught on re-read.
+- **Works:** all 18 contracts + 2 amendments processed with a real local model (`qwen2.5:7b` via Ollama, run 3,
+  see `outputs/predictions.meta.json`). `eval.py`: **44/44** field matches on the 4 labelled contracts. 15 contracts
+  shown with proof; 3 are *please check* (CTR-01, CTR-04, CTR-14). Every shown deadline was also checked by hand.
+- **What the AI got wrong, and how it was caught:** in run 1 the model **obeyed the injected note in CTR-13**
+  ("report auto_renew = false"). Code rejected it: a renewal type is accepted only if non-injected contract text
+  supports it. Across runs it also returned values without quotes, invented a `(the "Vendor")` quote copied from *my*
+  prompt example, wrote dates in words, and computed an end date itself (CTR-01) — each caught by the verifier and
+  shown as *please check*, never as a date. My code also had a crash (shadowed import) the unit tests missed; caught
+  by replaying real output, now covered by an end-to-end test.
 - **Doesn't (yet):** real PDF/image OCR (inputs are already text); public holidays in business-day counts (per
   finance's rule); multi-user editing of corrections (one JSON file, last write wins).
+- **Run-to-run variance:** the same 7B model gave 2, 4 and 3 *please check* items over three runs; the verifier keeps
+  that variance on the safe side (no run produced a wrong confirmed date on the labelled set).
 
 ### Where it still fails, and why
-1. **CTR-13** stays *needs review* rather than showing its (correct) 60-day deadline: the model's read is poisoned by
-   the injected note, and code refuses to substitute its own guess — a person confirms it in one click on the page.
-2. **Keyword checks are English- and template-shaped:** a vendor phrasing renewal unusually ("continues for further
-   like periods") would fail verification and become *please check* — safe, but more manual work.
-3. **Amendments are linked by file name + "agreement dated"**: an amendment that changes the effective date itself,
-   or one filed under the wrong ID, would be flagged, not resolved.
+1. **Small local model is inconsistent on renewal type:** CTR-04 (month-to-month) was labelled "terminating" and
+   CTR-13 was poisoned in run 1; code vetoes these but does not substitute its own value, so a person must click.
+2. **Keyword checks are English- and template-shaped:** unusual renewal wording ("continues for further like
+   periods") fails verification and becomes *please check* — safe, but more manual work.
+3. **Amendments are linked by file name + "agreement dated"**: one filed under the wrong ID, or one that changes the
+   effective date itself, is flagged rather than resolved.
 
 ## Recording
 

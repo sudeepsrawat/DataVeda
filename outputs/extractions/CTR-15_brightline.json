@@ -1,53 +1,55 @@
 {
   "file": "CTR-15_brightline.txt",
   "model": "ollama/qwen2.5:7b",
-  "extracted_at": "2026-12-01T07:35:39+00:00",
+  "extracted_at": "2026-12-01T07:45:22+00:00",
   "raw": {
-    "doc_type": {
-      "value": "contract",
-      "quote": "PEST CONTROL SERVICES AGREEMENT"
-    },
-    "amends_agreement_dated": null,
+    "doc_type": "contract",
     "vendor": {
       "value": "Brightline Pest Control",
-      "quote": "the Vendor"
-    },
-    "effective_date": {
-      "value": "2022-01-04",
-      "quote": "36 months commencing on the 4th day of January, 2022 (the 'Effective Date')"
-    },
-    "initial_term_months": {
-      "value": 36,
-      "quote": "36 months commencing on the 4th day of January, 2022 (the 'Effective Date')"
+      "quote": "Brightline Pest Control (the \"Vendor\")"
     },
     "term_type": {
       "value": "auto_renew",
-      "quote": "this Agreement shall automatically renew for successive periods of 12 months (each a 'Renewal Term') unless terminated in accordance with this Clause"
+      "quote": "shall automatically renew for successive periods of 12 months (each a \"Renewal Term\") unless terminated in accordance with this Clause"
+    },
+    "initial_term_months": {
+      "value": 36,
+      "quote": "The initial term of this Agreement is 36 months commencing on the 4th day of January, 2022 (the \"Effective Date\")"
     },
     "renewal_term_months": {
       "value": 12,
-      "quote": "for successive periods of 12 months (each a 'Renewal Term')"
+      "quote": "shall automatically renew for successive periods of 12 months (each a \"Renewal Term\") unless terminated in accordance with this Clause"
     },
     "notice_days": {
       "value": 60,
-      "quote": "Either Party may prevent renewal by giving written notice not less than sixty (60) days before the end of the then-current Term."
+      "quote": "Either Party may prevent renewal by giving written notice not less than sixty (60) days before the end of the then-current Term"
     },
-    "notice_basis": null,
+    "notice_basis": {
+      "value": "calendar",
+      "quote": "Either Party may prevent renewal by giving written notice not less than sixty (60) days before the end of the then-current Term"
+    },
     "fee_amount": {
       "value": 720000,
-      "quote": "The Client shall pay an annual fee of INR 720,000 plus applicable GST, invoiced annually in advance."
+      "quote": "The Client shall pay an annual fee of INR 720,000 plus applicable GST, invoiced annually in advance"
     },
     "fee_currency": {
       "value": "INR",
-      "quote": "The Client shall pay an annual fee of INR 720,000 plus applicable GST, invoiced annually in advance."
+      "quote": "The Client shall pay an annual fee of INR 720,000 plus applicable GST, invoiced annually in advance"
     },
     "fee_period": {
       "value": "annual",
-      "quote": "The Client shall pay an annual fee of INR 720,000 plus applicable GST, invoiced annually in advance."
+      "quote": "The Client shall pay an annual fee of INR 720,000 plus applicable GST, invoiced annually in advance"
     },
-    "end_date": null,
+    "effective_date": {
+      "value": "2022-01-04",
+      "quote": "The initial term of this Agreement is 36 months commencing on the 4th day of January, 2022 (the \"Effective Date\")"
+    },
+    "end_date": {
+      "value": null,
+      "quote": null
+    },
     "warnings": [
-      "The term type is auto-renew, but the notice period is 60 days, which is not typical for auto-renewal terms. This may be contradictory."
+      "The contract does not specify an end date for the agreement, only that it will automatically renew unless terminated."
     ]
   },
   "error": null

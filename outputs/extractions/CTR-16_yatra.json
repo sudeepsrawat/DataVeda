@@ -1,41 +1,55 @@
 {
   "file": "CTR-16_yatra.txt",
   "model": "ollama/qwen2.5:7b",
-  "extracted_at": "2026-12-01T07:35:47+00:00",
+  "extracted_at": "2026-12-01T07:45:33+00:00",
   "raw": {
     "doc_type": "contract",
-    "amends_agreement_dated": null,
     "vendor": {
       "value": "Yatra Corporate Travel Desk",
       "quote": "Yatra Corporate Travel Desk (the \"Vendor\")"
     },
-    "effective_date": {
-      "value": "2025-02-01",
-      "quote": "The initial term of this Agreement is 24 months commencing on the 1st day of February, 2025 (the \"Effective Date\")."
+    "term_type": {
+      "value": "auto_renew",
+      "quote": "shall automatically renew for successive periods of 12 months (each a \"Renewal Term\") unless terminated in accordance with this Clause"
     },
     "initial_term_months": {
       "value": 24,
-      "quote": "The initial term of this Agreement is 24 months commencing on the 1st day of February, 2025 (the \"Effective Date\")."
+      "quote": "The initial term of this Agreement is 24 months commencing on the 1st day of February, 2025 (the \"Effective Date\")"
     },
-    "term_type": "auto_renew",
     "renewal_term_months": {
       "value": 12,
-      "quote": "Upon expiry of the initial term, this Agreement shall automatically renew for successive periods of 12 months (each a \"Renewal Term\") unless terminated in accordance with this Clause."
+      "quote": "shall automatically renew for successive periods of 12 months (each a \"Renewal Term\") unless terminated in accordance with this Clause"
     },
     "notice_days": {
       "value": 45,
-      "quote": "Either Party may prevent renewal by giving written notice not less than forty-five (45) days before the end of the then-current Term."
+      "quote": "Either Party may prevent renewal by giving written notice not less than forty-five (45) days before the end of the then-current Term"
     },
-    "notice_basis": null,
+    "notice_basis": {
+      "value": "calendar",
+      "quote": "Either Party may prevent renewal by giving written notice not less than forty-five (45) days before the end of the then-current Term"
+    },
     "fee_amount": {
       "value": 720000,
-      "quote": "The Client shall pay an annual fee of INR 720,000 plus applicable GST, invoiced annually in advance."
+      "quote": "The Client shall pay an annual fee of INR 720,000 plus applicable GST, invoiced annually in advance"
     },
-    "fee_currency": "INR",
-    "fee_period": "annual",
-    "end_date": null,
+    "fee_currency": {
+      "value": "INR",
+      "quote": "The Client shall pay an annual fee of INR 720,000 plus applicable GST, invoiced annually in advance"
+    },
+    "fee_period": {
+      "value": "annual",
+      "quote": "The Client shall pay an annual fee of INR 720,000 plus applicable GST, invoiced annually in advance"
+    },
+    "effective_date": {
+      "value": "2025-02-01",
+      "quote": "The initial term of this Agreement is 24 months commencing on the 1st day of February, 2025 (the \"Effective Date\")"
+    },
+    "end_date": {
+      "value": null,
+      "quote": null
+    },
     "warnings": [
-      "The contract does not specify a fixed end date for the agreement, only that it auto-renews unless terminated with notice."
+      "The contract does not specify an end date for the evergreen term, only that it will automatically renew unless terminated with 45 days' notice."
     ]
   },
   "error": null

@@ -1,44 +1,55 @@
 {
   "file": "CTR-08_cloudkitchen.txt",
   "model": "ollama/qwen2.5:7b",
-  "extracted_at": "2026-12-01T07:34:34+00:00",
+  "extracted_at": "2026-12-01T07:44:07+00:00",
   "raw": {
-    "doc_type": {
-      "value": "contract",
-      "quote": "F&B ANALYTICS SOFTWARE AGREEMENT"
-    },
-    "amends_agreement_dated": null,
+    "doc_type": "contract",
     "vendor": {
       "value": "CloudKitchen Analytics",
       "quote": "CloudKitchen Analytics (the \"Vendor\")"
     },
-    "effective_date": {
-      "value": "2024-08-31",
-      "quote": "The initial term of this Agreement is 6 months commencing on August 31, 2024 (the \"Effective Date\")."
+    "term_type": {
+      "value": "auto_renew",
+      "quote": "shall automatically renew for successive periods of 6 months (each a \"Renewal Term\") unless terminated in accordance with this Clause"
     },
     "initial_term_months": {
       "value": 6,
-      "quote": "The initial term of this Agreement is 6 months commencing on August 31, 2024 (the \"Effective Date\")."
+      "quote": "The initial term of this Agreement is 6 months commencing on August 31, 2024 (the \"Effective Date\")"
     },
-    "term_type": "auto_renew",
     "renewal_term_months": {
       "value": 6,
-      "quote": "this Agreement shall automatically renew for successive periods of 6 months (each a \"Renewal Term\")"
+      "quote": "shall automatically renew for successive periods of 6 months (each a \"Renewal Term\") unless terminated in accordance with this Clause"
     },
     "notice_days": {
       "value": 30,
-      "quote": "Either Party may prevent renewal by giving written notice not less than thirty (30) days before the end of the then-current Term."
+      "quote": "Either Party may prevent renewal by giving written notice not less than thirty (30) days before the end of the then-current Term"
     },
-    "notice_basis": "calendar",
+    "notice_basis": {
+      "value": "calendar",
+      "quote": "Either Party may prevent renewal by giving written notice not less than thirty (30) days before the end of the then-current Term"
+    },
     "fee_amount": {
       "value": 38000,
-      "quote": "The Client shall pay a monthly fee of INR 38,000 (Rupees 38,000 only) plus applicable GST, payable in advance."
+      "quote": "The Client shall pay a monthly fee of INR 38,000 (Rupees 38,000 only) plus applicable GST, payable in advance"
     },
-    "fee_currency": "INR",
-    "fee_period": "monthly",
-    "end_date": null,
+    "fee_currency": {
+      "value": "INR",
+      "quote": "The Client shall pay a monthly fee of INR 38,000 (Rupees 38,000 only) plus applicable GST, payable in advance"
+    },
+    "fee_period": {
+      "value": "monthly",
+      "quote": "The Client shall pay a monthly fee of INR 38,000 (Rupees 38,000 only) plus applicable GST, payable in advance"
+    },
+    "effective_date": {
+      "value": "2024-08-31",
+      "quote": "The initial term of this Agreement is 6 months commencing on August 31, 2024 (the \"Effective Date\")"
+    },
+    "end_date": {
+      "value": null,
+      "quote": null
+    },
     "warnings": [
-      "The file does not contain an end date for the contract, only the initial term and auto-renewal terms."
+      "The file does not specify an end date for the contract, only the initial term and auto-renewal periods."
     ]
   },
   "error": null

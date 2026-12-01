@@ -1,19 +1,16 @@
 {
   "file": "CTR-10_amendment_1.txt",
   "model": "ollama/qwen2.5:7b",
-  "extracted_at": "2026-12-01T07:34:56+00:00",
+  "extracted_at": "2026-12-01T07:44:32+00:00",
   "raw": {
-    "doc_type": {
-      "value": "amendment",
-      "quote": "AMENDMENT No. 1 TO THE AGREEMENT DATED MARCH 1, 2024"
+    "doc_type": "amendment",
+    "vendor": {
+      "value": "ChannelBridge Technologies",
+      "quote": "ChannelBridge Technologies"
     },
     "amends_agreement_dated": {
-      "value": null,
-      "quote": null
-    },
-    "vendor": {
-      "value": "Saffron Stays Hospitality Pvt. Ltd.",
-      "quote": "Saffron Stays Hospitality Pvt. Ltd."
+      "value": "MARCH 1, 2024",
+      "quote": "AGREEMENT DATED MARCH 1, 2024"
     },
     "effective_date": {
       "value": "2025-01-10",
@@ -32,7 +29,7 @@
     "fee_period": null,
     "end_date": null,
     "warnings": [
-      "Amendment does not specify initial term or term type, and other fields are not applicable for an amendment."
+      "The amendment does not provide specific details for initial term months, term type, notice days, notice basis, fee amount, fee currency, and fee period."
     ]
   },
   "error": null

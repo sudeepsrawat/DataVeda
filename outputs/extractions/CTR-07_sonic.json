@@ -1,41 +1,55 @@
 {
   "file": "CTR-07_sonic.txt",
   "model": "ollama/qwen2.5:7b",
-  "extracted_at": "2026-12-01T07:34:26+00:00",
+  "extracted_at": "2026-12-01T07:43:57+00:00",
   "raw": {
     "doc_type": "contract",
-    "amends_agreement_dated": null,
     "vendor": {
       "value": "Sonic Wi-Fi Networks",
       "quote": "Sonic Wi-Fi Networks"
     },
-    "effective_date": {
-      "value": "2021-10-01",
-      "quote": "Start date: 2021-10-01"
+    "term_type": {
+      "value": "auto_renew",
+      "quote": "shall automatically renew for successive periods of 24 months (each a 'Renewal Term') unless terminated in accordance with this Clause."
     },
     "initial_term_months": {
       "value": 12,
-      "quote": "The initial term of this Agreement is 12 months commencing on 2021-10-01 (the \"Effective Date\")."
+      "quote": "The initial term of this Agreement is 12 months commencing on 2021-10-01 (the 'Effective Date')."
     },
-    "term_type": "auto_renew",
     "renewal_term_months": {
       "value": 24,
-      "quote": "Upon expiry of the initial term, this Agreement shall automatically renew for successive periods of 24 months (each a \"Renewal Term\") unless terminated in accordance with this Clause."
+      "quote": "shall automatically renew for successive periods of 24 months (each a 'Renewal Term') unless terminated in accordance with this Clause."
     },
     "notice_days": {
       "value": 45,
       "quote": "Either Party may prevent renewal by giving written notice not less than forty-five (45) days before the end of the then-current Term."
     },
-    "notice_basis": "calendar",
+    "notice_basis": {
+      "value": "calendar",
+      "quote": "Either Party may prevent renewal by giving written notice not less than forty-five (45) days before the end of the then-current Term."
+    },
     "fee_amount": {
       "value": 360000,
-      "quote": "Fees: an annual fee of INR 360,000 plus applicable GST, invoiced annually in advance"
+      "quote": "an annual fee of INR 360,000 plus applicable GST, invoiced annually in advance"
     },
-    "fee_currency": "INR",
-    "fee_period": "annual",
-    "end_date": null,
+    "fee_currency": {
+      "value": "INR",
+      "quote": "an annual fee of INR 360,000 plus applicable GST, invoiced annually in advance"
+    },
+    "fee_period": {
+      "value": "annual",
+      "quote": "an annual fee of INR 360,000 plus applicable GST, invoiced annually in advance"
+    },
+    "effective_date": {
+      "value": "2021-10-01",
+      "quote": "The initial term of this Agreement is 12 months commencing on 2021-10-01 (the 'Effective Date')."
+    },
+    "end_date": {
+      "value": null,
+      "quote": null
+    },
     "warnings": [
-      "The file does not contain an end date for the contract, only the initial term and renewal terms are specified."
+      "The file does not specify an end date for the contract, only the initial term and renewal terms."
     ]
   },
   "error": null
